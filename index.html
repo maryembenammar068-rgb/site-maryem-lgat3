@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Entraînement gratuit et sans traceur à l'examen telc Deutsch B2 : écrit et oral, exercices corrigés, examens blancs chronométrés, révision des erreurs.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-I5dVXTRNODugxpefIjVMr5IW4TvENXOhuSMZu5oIV78='; style-src 'sha256-KFwt0oZ5Q4ufBG0l3YiKiY0MyA94kEQKAorh2yWJAT8='; img-src 'self' data:; font-src 'none'; connect-src https://dorxijjasrceadyppfkw.supabase.co; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w1TskGiEZ6Ex9ji419Wl5YywOz/G2jMBuEDQv8VFqhU='; style-src 'sha256-jgcXeTRRUbqaVQW8zf4lrzFMN9HzaRj6u8jrfmmTDc4='; img-src 'self' data:; font-src 'none'; connect-src https://dorxijjasrceadyppfkw.supabase.co; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>B2 Kompass</title>
 <style>
 /* STYLE « cartes modernes » (novembre 2026) : la mise en page change, les couleurs d'origine restent
@@ -836,6 +836,43 @@ div.adzb .zm{font-style:italic}
 .supast.ko{color:var(--ko)}
 .panel.supa .row{margin-top:8px}
 
+/* ===== Comptes, signalements et modération (site public) ===== */
+.authbox{max-width:460px;margin:0 auto}
+.authform{display:grid;gap:14px;margin-top:16px}
+.fld{display:grid;gap:6px}
+.fld label{font-weight:650;cursor:default}
+.fld .inp{width:100%}
+.fld .small{margin:0}
+.authform .xbox{align-items:flex-start;line-height:1.45}
+.authform .xbox input{margin-top:3px;flex:none}
+.authlinks{margin-top:18px}
+.report{margin:10px 0 4px}
+.report>summary{cursor:pointer;color:var(--muted);font-size:14.5px;font-weight:600;width:max-content;max-width:100%}
+.report>summary:hover{color:var(--ink)}
+.report .repbody{display:grid;gap:8px;margin-top:8px;max-width:640px}
+.report textarea{width:100%}
+.replist{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.replist p{margin:4px 0 0}
+.modstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin:16px 0}
+.mstat{padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--surf);display:grid;gap:2px}
+.mstat b{font-size:24px;font-variant-numeric:tabular-nums}
+.mstat span{color:var(--muted);font-size:14px}
+.modtabs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.modpane{display:grid;gap:12px}
+.modpane .inp[type=search]{width:100%;max-width:420px}
+.modlist{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.modlist>li{padding:12px 14px;border:1px solid var(--line);border-radius:16px;background:var(--surf)}
+.modlist>li .small{margin:2px 0 0}
+.modlist>li .msg:empty{display:none}
+.modlist.log>li{padding:8px 12px}
+.repmsg{margin:8px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.mtop-r{display:flex;align-items:center;gap:8px}
+.mtop .acct{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:650;font-size:14px;color:var(--ink);padding:6px 12px;min-height:40px;border-radius:999px;border:1px solid var(--line);background:var(--surf)}
+.mtop .acct[hidden]{display:none}
+.mtop .acct .i{width:18px;height:18px}
+.btn.ghost.danger{color:var(--ko);border-color:color-mix(in srgb,var(--ko) 45%,var(--line))}
+.btn.ghost.danger:hover{background:var(--ko-soft)}
+
 </style>
 </head>
 <body>
@@ -852,6 +889,8 @@ div.adzb .zm{font-style:italic}
   <symbol id="i-errors" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4h4"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
   <symbol id="i-admin" viewBox="0 0 24 24"><path d="M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M8.5 13.5l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></symbol>
 </svg>
 <div class="shell">
@@ -884,6 +923,9 @@ div.adzb .zm{font-style:italic}
       <a href="#fehler"><svg class="i"><use href="#i-errors"/></svg>Mes erreurs<span class="n" data-n hidden></span></a>
       <a href="#uebungen"><svg class="i"><use href="#i-list"/></svg>Tous les exercices</a>
       <a href="#daten"><svg class="i"><use href="#i-shield"/></svg>Données et sécurité</a>
+      <p class="grp" data-auth-grp hidden>Compte</p>
+      <a href="#connexion" data-auth-nav hidden><svg class="i"><use href="#i-user"/></svg><span data-auth-label>Se connecter</span></a>
+      <a href="#moderation" data-mod-nav hidden><svg class="i"><use href="#i-flag"/></svg>Modération <span class="n" data-mod-badge hidden></span></a>
       <p class="grp" data-admin-nav hidden>Administration</p>
       <a href="#admin" data-admin-nav hidden><svg class="i"><use href="#i-admin"/></svg>Contrôle des exercices <span class="n abadge" data-admin-badge hidden></span></a>
       <div data-comfort></div>
@@ -895,14 +937,14 @@ div.adzb .zm{font-style:italic}
         <svg viewBox="0 0 32 32" aria-hidden="true"><rect class="lg-b" width="32" height="32" rx="9"/><circle class="lg-r" cx="16" cy="16" r="10.5"/><path class="lg-w" d="M22.4 9.6 17.9 17.9 14.1 14.1z"/><path class="lg-h" d="M9.6 22.4 14.1 14.1 17.9 17.9z"/><circle class="lg-b" cx="16" cy="16" r="1.5"/></svg>
         B2 Kompass
       </a>
-      <div data-comfort></div>
+      <div class="mtop-r"><a class="acct" href="#connexion" data-auth-nav hidden><svg class="i"><use href="#i-user"/></svg><span data-auth-label>Se connecter</span></a><div data-comfort></div></div>
     </header>
     <main id="app" tabindex="-1"><p class="wrap band">Chargement… Si rien ne s'affiche, activez JavaScript.</p></main>
     <footer class="foot">
       <div class="wrap">
         <p><b>B2 Kompass</b> · entraînement gratuit à l'examen telc Deutsch B2, écrit et oral. Exercices rédigés par Claude (IA) ou ajoutés par la propriétaire du site : l'origine et le statut de vérification sont affichés sur chacun.</p>
         <p>Site indépendant, sans lien avec telc gGmbH. « telc » est une marque de son propriétaire. Les scores affichés sont des estimations, pas une note officielle.</p>
-        <p>Aucun cookie, aucun traceur : votre progression reste dans votre navigateur. <a href="#daten">Données et sécurité</a> · <a href="#uebungen">Tous les exercices</a><span data-admin-nav hidden> · <a href="#admin">Contrôle des exercices</a> <span class="n abadge" data-admin-badge hidden></span></span></p>
+        <p>Aucun cookie, aucun traceur : <span data-foot-privacy>votre progression reste dans votre navigateur</span>. <a href="#daten">Données et sécurité</a> · <a href="#uebungen">Tous les exercices</a><span data-admin-nav hidden> · <a href="#admin">Contrôle des exercices</a> <span class="n abadge" data-admin-badge hidden></span></span></p>
       </div>
     </footer>
   </div>
@@ -2507,7 +2549,7 @@ function load() {
 }
 let DB = load();
 let STORAGE_OK = true;
-function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); STORAGE_OK = true; } catch (e) { STORAGE_OK = false; } }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(DB)); STORAGE_OK = true; } catch (e) { STORAGE_OK = false; } if (PUBLIC_SITE && AUTH_LOADED) syncSoon(); }
 function applyFs() { document.documentElement.style.fontSize = (DB.set.fs * 100) + '%'; document.body.style.fontSize = (16 * DB.set.fs) + 'px'; }
 
 /* ========== DOM sans innerHTML ========== */
@@ -3200,6 +3242,7 @@ function route() {
   if (!ADM.ready || ADM.mode === 'pending') ADM.waiting = true;
   if ((location.hash || '').slice(1) !== 'admin') ADM.seenSet = false;
   updateAdminBadge();
+  if (PUBLIC_SITE) authUrlInRoute();
   const r = (location.hash || '#start').slice(1);
   navSet(r);
   if (r.startsWith('ex-') && has(BYID, r.slice(3))) return viewEx(BYID[r.slice(3)]);
@@ -3207,7 +3250,8 @@ function route() {
   if (pm && has(PART_INFO, pm[1] + '-' + pm[2])) return viewPart(pm[1], +pm[2]);
   const em = /^(edit|new|dup|editpart)-([\w-]{1,80})$/.exec(r);
   if (em) return viewEditRoute(em[1], em[2]);
-  const v = { start: viewStart, schriftlich: viewSchriftlich, muendlich: viewMuendlich, uebungen: viewLib, modelltest: viewMock, simulation: viewSim, fehler: viewErr, daten: viewData, admin: viewAdmin }[r] || viewStart;
+  const v = { start: viewStart, schriftlich: viewSchriftlich, muendlich: viewMuendlich, uebungen: viewLib, modelltest: viewMock, simulation: viewSim, fehler: viewErr, daten: viewData, admin: viewAdmin,
+    ...(PUBLIC_SITE ? { connexion: viewLogin, inscription: viewSignup, oubli: viewForgot, 'nouveau-mdp': viewNewPass, compte: viewAccount, moderation: viewModeration } : {}) }[r] || viewStart;
   v();
 }
 
@@ -3505,6 +3549,7 @@ function exHead(ex, extra) {
     h('div', { class:'row sp' }, h('h1', { lang:'de', text: ex.title }), r ? h('span', { class: r.best >= 80 ? 'badge ok' : 'badge ko', text:`Meilleur : ${r.best} % · ${r.n} essai(s)` }) : null),
     ownerBar(ex),
     originLine(ex),
+    reportBox(ex),
     ex.instr ? h('p', { class:'instr', lang:'de', text: ex.instr }) : null,
     ex.kind === 'speak' && ex.model ? h('details', { class:'trd' }, h('summary', { text:'Réponse modèle' }), h('div', { lang:'de', class:'model' }, paras(ex.model))) : null,
     extra);
@@ -3812,12 +3857,20 @@ function viewData() {
   const fsBtn = d => h('button', { class:'btn small ghost', type:'button', text: d > 0 ? 'A+' : 'A−', 'aria-label': d > 0 ? 'Agrandir le texte' : 'Réduire le texte', onclick: () => { DB.set.fs = Math.round(Math.min(1.4, Math.max(0.85, DB.set.fs + d)) * 100) / 100; save(); applyFs(); fsOut.textContent = Math.round(DB.set.fs * 100) + ' %'; } });
   mount(h('section', { class:'band wrap' },
     h('h1', { text:'Données et sécurité' }),
-    h('p', { class:'lead', text:'Votre progression vous appartient : elle reste dans ce navigateur. Aucun compte, aucun mot de passe, aucune publicité, aucun traceur.' }),
+    h('p', { class:'lead', text: PUBLIC_SITE ? 'Sans compte, votre progression reste dans ce navigateur. Le compte est facultatif : il enregistre aussi votre progression en ligne pour la retrouver sur vos autres appareils. Aucune publicité, aucun traceur.' : 'Votre progression vous appartient : elle reste dans ce navigateur. Aucun compte, aucun mot de passe, aucune publicité, aucun traceur.' }),
     h('div', { class:'panels', style:{ marginTop:'18px' } },
       h('div', { class:'panel' }, h('h2', { text:'Ce que fait ce site' }), h('ul', null,
-        h('li', { text:'Aucune requête vers un autre serveur : pas de Google Fonts, pas d\'Analytics, pas de publicité, pas de CDN.' }),
-        h('li', { text:'Pas de cookies. La progression est stockée localement (localStorage) et vous pouvez l\'effacer à tout moment.' }),
-        h('li', { text:'Aucune donnée n\'est envoyée : vos textes de Schreiben restent sur votre appareil.' }),
+        ...(PUBLIC_SITE ? [
+          h('li', { text:'Les exercices sont lus dans la base de données du site (Supabase) avec une clé publique en lecture seule. Pas de Google Fonts, pas d\'Analytics, pas de publicité, pas de CDN.' }),
+          h('li', { text:'Pas de cookies. Sans compte, rien ne vous concernant n\'est envoyé : la progression et vos textes de Schreiben restent dans ce navigateur (localStorage).' }),
+          h('li', { text:'Avec un compte : votre adresse e-mail, votre pseudo, votre progression (résultats, erreurs à revoir, brouillons de Schreiben) et vos signalements sont enregistrés dans Supabase.' }),
+          h('li', { text:'Le mot de passe est géré par Supabase Auth, qui n\'en garde qu\'une empreinte chiffrée : il n\'est jamais stocké en clair, ni par ce site ni dans votre navigateur.' }),
+          h('li', { text:'Chaque membre ne peut lire que ses propres données. L\'administratrice du site voit les adresses e-mail des membres et les signalements, pour la modération.' }),
+          h('li', { text:'Vous pouvez supprimer votre compte et vos données en ligne à tout moment, dans « Mon compte ».' })
+        ] : [
+          h('li', { text:'Aucune requête vers un autre serveur : pas de Google Fonts, pas d\'Analytics, pas de publicité, pas de CDN.' }),
+          h('li', { text:'Pas de cookies. La progression est stockée localement (localStorage) et vous pouvez l\'effacer à tout moment.' }),
+          h('li', { text:'Aucune donnée n\'est envoyée : vos textes de Schreiben restent sur votre appareil.' })]),
         h('li', { text:'Le code n\'insère jamais de HTML : tout est écrit comme du texte, ce qui bloque l\'injection de scripts.' }),
         h('li', { text:'Les sauvegardes importées sont vérifiées champ par champ ; tout ce qui est inconnu est rejeté.' }),
         h('li', { text:'La lecture audio utilise les voix de votre appareil. Sur certains navigateurs (ex. Chrome sur ordinateur), ces voix passent par le service en ligne de l\'éditeur du navigateur.' }))),
@@ -4781,7 +4834,7 @@ function paneSupa() {
     if (ids.length && await supaMcp()) {
       say('', on ? 'Publication de vos exercices…' : 'Retrait de vos exercices du site public…');
       try {
-        await supaRun(`update public.exercises set visibility = '${on ? 'public' : 'private'}' where origin in ('owner','import') and id in (${ids.join(',')});`);
+        await supaRun(`update public.exercises set visibility = '${on ? 'public' : 'private'}' where origin in ('owner','import') and not mod_lock and id in (${ids.join(',')});`);
         const c = await supaCount();
         say('ok', (on ? `✓ Vos ${ids.length} exercices sont maintenant publics. ` : `✓ Vos ${ids.length} exercices sont de nouveau privés. `) + countText(c));
       } catch (e) { showErr(e); }
@@ -6416,7 +6469,545 @@ async function supaPublicLoad() {
   for (const e of ALL) BYID[e.id] = e;
   SUPA.loaded = rows.length;
   navCount();
-  if (pristine()) route();
+  /* on ne redessine pas un formulaire de compte en cours de saisie ni la page de modération */
+  if (pristine() && !AUTH_ROUTES.includes((location.hash || '').slice(1))) route();
+}
+
+/* ========== Comptes (site public) : inscription, connexion, progression en ligne, signalements, modération ==========
+   Supabase Auth gère les mots de passe (empreinte chiffrée côté serveur, jamais en clair, jamais dans ce code).
+   Le site n'utilise que la clé publique ; chaque règle d'accès est vérifiée par la base (RLS et fonctions). */
+const AUTH = { s:null, prof:null, next:'', sync:'', syncAt:'', syncErr:'', timer:0, refreshing:null, pulled:false, overview:null, flash:null };
+const SKEY = 'b2kompass.session';
+var AUTH_LOADED = true; /* var : lisible sans erreur avant ce fichier (save() peut être appelé plus tôt) */
+const PW_MIN = 8;
+
+const AUTH_MSG = {
+  invalid_credentials: 'E-mail ou mot de passe incorrect.',
+  invalid_grant: 'E-mail ou mot de passe incorrect.',
+  email_not_confirmed: 'Adresse pas encore confirmée : ouvrez le lien reçu par e-mail, puis reconnectez-vous.',
+  user_already_exists: 'Un compte existe déjà avec cette adresse : connectez-vous, ou utilisez « Mot de passe oublié ».',
+  email_exists: 'Un compte existe déjà avec cette adresse : connectez-vous, ou utilisez « Mot de passe oublié ».',
+  weak_password: `Mot de passe trop faible : au moins ${PW_MIN} caractères, en mélangeant lettres et chiffres.`,
+  same_password: 'Le nouveau mot de passe doit être différent de l\'ancien.',
+  over_email_send_rate_limit: 'Trop d\'e-mails envoyés : réessayez dans une heure.',
+  over_request_rate_limit: 'Trop de tentatives : réessayez dans quelques minutes.',
+  email_address_not_authorized: 'Le site ne peut pas encore envoyer d\'e-mail à cette adresse : l\'envoi des e-mails n\'est pas encore configuré. Réessayez plus tard.',
+  email_address_invalid: 'Adresse e-mail invalide.',
+  validation_failed: 'Adresse e-mail ou mot de passe invalide.',
+  signup_disabled: 'Les inscriptions sont fermées pour le moment.',
+  user_banned: 'Ce compte est bloqué par la modération.',
+  otp_expired: 'Ce lien a expiré ou a déjà servi : demandez-en un nouveau.',
+  session_not_found: 'Votre session a expiré : reconnectez-vous.',
+  refresh_token_not_found: 'Votre session a expiré : reconnectez-vous.',
+  refresh_token_already_used: 'Votre session a expiré : reconnectez-vous.',
+  bad_jwt: 'Votre session a expiré : reconnectez-vous.'
+};
+const NET_MSG = 'Serveur injoignable : vérifiez votre connexion Internet, puis réessayez.';
+function authErr(j, status) {
+  const code = j && (j.error_code || j.code || j.error) || '';
+  const known = AUTH_MSG[code];
+  const text = known || (j && (j.msg || j.message || j.error_description)) || `Erreur du serveur (${status}).`;
+  return { status, code: String(code), message: known ? text : String(text).slice(0, 300) };
+}
+function restErr(j, status) {
+  const code = j && j.code || '';
+  let message = j && j.message || `Erreur du serveur (${status}).`;
+  if (status === 401 || code === 'PGRST301' || code === 'PGRST303') message = AUTH_MSG.session_not_found;
+  else if (code === '42501' && !/[éèà]/.test(message)) message = 'Action refusée : votre compte n\'a pas ce droit (ou il est bloqué).';
+  else if (code === '23514') message = 'Contenu refusé : vérifiez la longueur du texte.';
+  return { status, code: String(code), message: String(message).slice(0, 300) };
+}
+const errText = e => e && e.message ? e.message : NET_MSG;
+const authOn = () => PUBLIC_SITE && !!(AUTH.s && AUTH.s.user);
+const isAdmin = () => authOn() && AUTH.prof && AUTH.prof.role === 'admin' && !AUTH.prof.banned;
+const siteBase = () => location.origin + location.pathname;
+
+/* ---------- Session ---------- */
+function authStore(s) { AUTH.s = s; try { if (s) localStorage.setItem(SKEY, JSON.stringify(s)); else localStorage.removeItem(SKEY); } catch (e) {} }
+function jwtPayload(t) {
+  try { const b = t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); return JSON.parse(decodeURIComponent(escape(atob(b + '==='.slice((b.length + 3) % 4))))); } catch (e) { return null; }
+}
+function sessFrom(j) {
+  if (!j || typeof j.access_token !== 'string' || typeof j.refresh_token !== 'string') return null;
+  const p = jwtPayload(j.access_token) || {}, u = j.user || {};
+  const id = u.id || p.sub, email = u.email || p.email || '';
+  if (typeof id !== 'string' || !/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const exp = Number(j.expires_at) || (p.exp ? Number(p.exp) : Math.floor(Date.now() / 1000) + (Number(j.expires_in) || 3600));
+  return { access_token: j.access_token, refresh_token: j.refresh_token, expires_at: exp, user: { id, email: String(email).slice(0, 320) } };
+}
+function authLoad() {
+  try { const o = JSON.parse(localStorage.getItem(SKEY) || 'null'); const s = o && sessFrom(o); if (s && o.user && o.user.id === s.user.id) AUTH.s = s; } catch (e) {}
+}
+async function gotrue(path, body, opt = {}) {
+  let r;
+  try {
+    r = await fetch(`${SUPA.url}/auth/v1/${path}`, { method: opt.method || 'POST', credentials:'omit', cache:'no-store', referrerPolicy:'no-referrer',
+      headers: { apikey: SUPA.key, 'Content-Type':'application/json', Accept:'application/json', ...(opt.token ? { Authorization:'Bearer ' + opt.token } : {}) },
+      body: body ? JSON.stringify(body) : undefined });
+  } catch (e) { throw { status:0, code:'network', message: NET_MSG }; }
+  let j = null; try { const t = await r.text(); j = t ? JSON.parse(t) : null; } catch (e) {}
+  if (!r.ok) throw authErr(j, r.status);
+  return j || {};
+}
+async function authToken() {
+  if (!AUTH.s) return null;
+  if (AUTH.s.expires_at - 60 > Date.now() / 1000) return AUTH.s.access_token;
+  if (!AUTH.refreshing) AUTH.refreshing = gotrue('token?grant_type=refresh_token', { refresh_token: AUTH.s.refresh_token })
+    .then(j => { const s = sessFrom(j); if (!s) throw { status:0, message: AUTH_MSG.session_not_found }; authStore(s); return s.access_token; },
+      e => { if (e.status >= 400 && e.status < 500) authEnd(e.message || AUTH_MSG.session_not_found); throw e; })
+    .finally(() => { AUTH.refreshing = null; });
+  return AUTH.refreshing;
+}
+async function rest(path, opt = {}) {
+  const tok = await authToken();
+  if (!tok) throw { status:401, code:'not_logged', message:'Connectez-vous d\'abord.' };
+  let r;
+  try {
+    r = await fetch(`${SUPA.url}/rest/v1/${path}`, { method: opt.method || 'GET', credentials:'omit', cache:'no-store', referrerPolicy:'no-referrer',
+      headers: { apikey: SUPA.key, Authorization:'Bearer ' + tok, 'Content-Type':'application/json', Accept:'application/json', ...(opt.headers || {}) },
+      body: opt.body !== undefined ? JSON.stringify(opt.body) : undefined });
+  } catch (e) { throw { status:0, code:'network', message: NET_MSG }; }
+  const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
+  if (!r.ok) { const er = restErr(j, r.status); if (r.status === 401) authEnd(er.message); throw er; }
+  return j;
+}
+const rpc = (fn, args) => rest('rpc/' + fn, { method:'POST', body: args || {} });
+
+async function loadProfile() {
+  if (!authOn()) return null;
+  const rows = await rest(`profiles?select=id,email,display_name,role,banned&id=eq.${AUTH.s.user.id}`);
+  AUTH.prof = Array.isArray(rows) && rows[0] ? rows[0] : null;
+  authNav();
+  if (isAdmin()) refreshOverview();
+  return AUTH.prof;
+}
+async function refreshOverview() {
+  try { AUTH.overview = await rpc('admin_overview'); } catch (e) { AUTH.overview = null; }
+  authNav();
+}
+function authEnd(msg) {
+  const had = !!AUTH.s;
+  clearTimeout(AUTH.timer); authStore(null); AUTH.prof = null; AUTH.overview = null; AUTH.pulled = false; AUTH.sync = ''; AUTH.syncErr = '';
+  if (had && msg) AUTH.flash = { cls:'ko', text: msg };
+  authNav();
+}
+async function afterLogin(s, where) {
+  authStore(s); AUTH.pulled = false;
+  try { await loadProfile(); } catch (e) {}
+  await syncPull();
+  location.hash = where || AUTH.next || '#compte'; AUTH.next = '';
+}
+
+/* Liens reçus par e-mail (confirmation, mot de passe oublié) : jetons dans l'URL, lus puis effacés de l'adresse */
+function authFromUrl() {
+  const raw = (location.hash || '').slice(1);
+  if (!/(^|&)(access_token|error|error_code)=/.test(raw)) return false;
+  const q = new URLSearchParams(raw);
+  const clean = h => { try { history.replaceState(null, '', location.pathname + location.search + h); } catch (e) { location.hash = h; } };
+  if (q.get('error') || q.get('error_code')) {
+    const code = q.get('error_code') || q.get('error');
+    AUTH.flash = { cls:'ko', text: AUTH_MSG[code] || ('Lien refusé : ' + (q.get('error_description') || code).slice(0, 200)) };
+    clean(authOn() ? '#compte' : '#connexion'); return false;
+  }
+  const s = sessFrom({ access_token: q.get('access_token'), refresh_token: q.get('refresh_token'), expires_at: q.get('expires_at'), expires_in: q.get('expires_in') });
+  if (!s) { AUTH.flash = { cls:'ko', text:'Lien incomplet : demandez-en un nouveau.' }; clean('#connexion'); return false; }
+  authStore(s); AUTH.prof = null; AUTH.pulled = false;
+  const type = q.get('type');
+  if (type === 'recovery') { AUTH.flash = { cls:'', text:'Choisissez votre nouveau mot de passe.' }; clean('#nouveau-mdp'); }
+  else { AUTH.flash = { cls:'ok', text: type === 'signup' ? '✓ Adresse confirmée : votre compte est prêt.' : '✓ Vous êtes connecté.' }; clean('#compte'); }
+  return true;
+}
+/* lien ouvert alors que le site était déjà affiché dans cet onglet */
+function authUrlInRoute() {
+  if (!PUBLIC_SITE) return;
+  if (AUTH.flash && AUTH.flash.seen && AUTH.flash.seen !== location.hash) AUTH.flash = null;
+  if (!/(^|[#&])(access_token|error|error_code)=/.test(location.hash || '')) return;
+  if (authFromUrl()) loadProfile().then(() => syncPull()).catch(() => {});
+  authNav();
+}
+function authInit() {
+  if (!PUBLIC_SITE) return;
+  authLoad(); authFromUrl();
+  document.querySelectorAll('[data-foot-privacy]').forEach(el => { el.textContent = 'votre progression reste dans votre navigateur, ou dans votre compte si vous vous connectez'; });
+  authNav();
+  if (AUTH.s) loadProfile().then(() => syncPull()).catch(() => {});
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && AUTH.timer) { clearTimeout(AUTH.timer); syncPush(); } });
+}
+function authNav() {
+  if (!PUBLIC_SITE) return;
+  const on = authOn(), adm = isAdmin();
+  document.querySelectorAll('[data-auth-nav]').forEach(a => { a.hidden = false; a.href = on ? '#compte' : '#connexion'; const t = a.querySelector('[data-auth-label]'); if (t) t.textContent = on ? 'Mon compte' : 'Se connecter'; });
+  document.querySelectorAll('[data-auth-grp]').forEach(g => { g.hidden = false; });
+  document.querySelectorAll('[data-mod-nav]').forEach(a => { a.hidden = !adm; });
+  const n = adm && AUTH.overview ? AUTH.overview.open_reports : 0;
+  document.querySelectorAll('[data-mod-badge]').forEach(b => { b.hidden = !n; b.textContent = n ? String(n) : ''; });
+}
+
+/* ---------- Progression enregistrée dans le compte ---------- */
+function mergeProgress(a, b) {
+  if (!b) return a;
+  const out = blank();
+  for (const id of new Set([...Object.keys(a.res), ...Object.keys(b.res)])) {
+    const x = a.res[id], y = b.res[id];
+    if (!x || !y) { out.res[id] = x || y; continue; }
+    const later = (y.t || 0) > (x.t || 0) ? y : x;
+    out.res[id] = { ...later, best: Math.max(x.best, y.best), n: Math.max(x.n, y.n), t: Math.max(x.t || 0, y.t || 0) };
+  }
+  for (const k of new Set([...Object.keys(a.mist), ...Object.keys(b.mist)])) {
+    const x = a.mist[k], y = b.mist[k];
+    out.mist[k] = x && y ? (x.due >= y.due ? x : y) : (x || y);
+  }
+  for (const k of new Set([...Object.keys(a.drafts), ...Object.keys(b.drafts)])) {
+    const x = a.drafts[k] || '', y = b.drafts[k] || '';
+    out.drafts[k] = x.length >= y.length ? x : y;
+  }
+  out.set = { fs: a.set.fs, exam: a.set.exam || b.set.exam || '' };
+  return out;
+}
+async function syncPull() {
+  if (!authOn()) return;
+  try {
+    const rows = await rest(`progress?select=data,updated_at&user_id=eq.${AUTH.s.user.id}`);
+    const remote = Array.isArray(rows) && rows[0] ? sanitize(rows[0].data) : null;
+    AUTH.pulled = true;
+    if (remote) { DB = mergeProgress(DB, remote); applyFs(); navCount(); }
+    saveLocalOnly(); await syncPush();
+    rerenderAfterSync(!!remote);
+  } catch (e) { AUTH.syncErr = errText(e); rerenderIfAccount(); }
+}
+function saveLocalOnly() { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch (e) {} }
+function syncSoon() {
+  if (!authOn() || !AUTH.pulled) return;
+  clearTimeout(AUTH.timer); AUTH.sync = 'pending';
+  AUTH.timer = setTimeout(() => { AUTH.timer = 0; syncPush(); }, 2500);
+}
+async function syncPush() {
+  if (!authOn() || !AUTH.pulled) return false;
+  AUTH.sync = 'busy';
+  try {
+    await rest('progress?on_conflict=user_id', { method:'POST', headers:{ Prefer:'resolution=merge-duplicates,return=minimal' }, body:{ user_id: AUTH.s.user.id, data: DB } });
+    AUTH.sync = 'ok'; AUTH.syncAt = new Date().toISOString(); AUTH.syncErr = '';
+  } catch (e) { AUTH.sync = 'ko'; AUTH.syncErr = errText(e); }
+  document.querySelectorAll('[data-sync-status]').forEach(el => { el.textContent = syncText(); el.className = 'msg ' + (AUTH.sync === 'ko' ? 'ko' : 'ok'); });
+  return AUTH.sync === 'ok';
+}
+function syncText() {
+  if (AUTH.sync === 'ko') return 'Progression non enregistrée en ligne : ' + AUTH.syncErr;
+  if (AUTH.sync === 'busy' || AUTH.sync === 'pending') return 'Enregistrement en cours…';
+  if (AUTH.syncAt) return `✓ Progression enregistrée dans votre compte (${fmtDate(AUTH.syncAt.slice(0, 16).replace('T', ' '))}).`;
+  return AUTH.pulled ? '✓ Progression liée à votre compte.' : 'Lecture de votre progression en ligne…';
+}
+function rerenderIfAccount() { const r = (location.hash || '').slice(1); if (r === 'compte') viewAccount(); }
+/* après la lecture de la progression en ligne : on redessine les pages de statistiques, jamais un exercice en cours ni un formulaire */
+function rerenderAfterSync(changed) {
+  const r = (location.hash || '#start').slice(1);
+  if (r === 'compte') return viewAccount();
+  if (changed && ['start', 'schriftlich', 'muendlich', 'uebungen', 'fehler', 'modelltest'].includes(r)) route();
+}
+const AUTH_ROUTES = ['connexion', 'inscription', 'oubli', 'nouveau-mdp', 'compte', 'moderation'];
+
+/* ---------- Petits éléments de formulaire ---------- */
+function aField(label, input, hint) {
+  const id = 'f-' + Math.random().toString(36).slice(2, 8); input.id = id;
+  return h('div', { class:'fld' }, h('label', { for: id, text: label }), input, hint ? h('p', { class:'small', text: hint }) : null);
+}
+const aInp = (type, p = {}) => h('input', { type, class:'inp', ...p });
+/* message de la dernière action (connexion, lien e-mail…) : gardé tant qu'on reste sur la même page, même si elle est redessinée */
+function flashBox() {
+  const f = AUTH.flash; if (f) f.seen = location.hash;
+  return h('p', { class:'msg ' + (f ? f.cls : ''), role:'status', text: f ? f.text : '' });
+}
+function busyBtn(btn, msg, fn) {
+  return async ev => {
+    if (ev) ev.preventDefault();
+    if (btn.disabled) return;
+    const label = btn.textContent; btn.disabled = true; btn.textContent = 'Patientez…'; msg.className = 'msg'; msg.textContent = '';
+    try { await fn(); } catch (e) { msg.className = 'msg ko'; msg.textContent = errText(e); }
+    btn.disabled = false; btn.textContent = label;
+  };
+}
+/* Bouton à double clic pour les actions définitives (pas de fenêtre de confirmation du navigateur) */
+function confirmBtn(text, confirmText, run, cls = 'btn small ghost danger') {
+  const b = h('button', { class: cls, type:'button', text });
+  let armed = 0;
+  b.addEventListener('click', async () => {
+    if (b.disabled) return;
+    if (!armed) { b.textContent = confirmText; armed = setTimeout(() => { armed = 0; b.textContent = text; }, 4000); return; }
+    clearTimeout(armed); armed = 0; b.disabled = true;
+    try { await run(); } finally { b.disabled = false; b.textContent = text; }
+  });
+  return b;
+}
+const pwOk = (a, b) => a.length < PW_MIN ? `Mot de passe trop court : au moins ${PW_MIN} caractères.` : a !== b ? 'Les deux mots de passe ne sont pas identiques.' : '';
+const mailOk = m => /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(m);
+function authPage(title, lead, ...kids) {
+  mount(h('section', { class:'band wrap' }, h('div', { class:'authbox' }, h('h1', { text: title }), lead ? h('p', { class:'lead', text: lead }) : null, ...kids)));
+}
+
+/* ---------- Pages ---------- */
+function viewLogin() {
+  if (authOn()) { location.hash = '#compte'; return; }
+  const email = aInp('email', { autocomplete:'email', required:true, maxLength:320 }), pw = aInp('password', { autocomplete:'current-password', required:true, maxLength:200 });
+  const msg = flashBox(), btn = h('button', { class:'btn', type:'submit', text:'Se connecter' });
+  const form = h('form', { class:'authform', novalidate:true }, aField('Adresse e-mail', email), aField('Mot de passe', pw), h('div', { class:'row' }, btn), msg);
+  form.addEventListener('submit', busyBtn(btn, msg, async () => {
+    const m = email.value.trim().toLowerCase();
+    if (!mailOk(m) || !pw.value) { msg.className = 'msg ko'; msg.textContent = 'Indiquez votre adresse e-mail et votre mot de passe.'; return; }
+    const j = await gotrue('token?grant_type=password', { email: m, password: pw.value });
+    const s = sessFrom(j); if (!s) throw { message:'Réponse du serveur incomplète : réessayez.' };
+    pw.value = '';
+    await afterLogin(s);
+  }));
+  authPage('Se connecter', 'Votre compte garde votre progression en ligne : vous la retrouvez sur tous vos appareils.', form,
+    h('p', { class:'small authlinks' }, h('a', { href:'#oubli', text:'Mot de passe oublié ?' }), ' · ', h('a', { href:'#inscription', text:'Créer un compte' })));
+  email.focus();
+}
+function viewSignup() {
+  if (authOn()) { location.hash = '#compte'; return; }
+  const email = aInp('email', { autocomplete:'email', required:true, maxLength:320 });
+  const name = aInp('text', { autocomplete:'nickname', maxLength:40 });
+  const pw = aInp('password', { autocomplete:'new-password', required:true, minLength: PW_MIN, maxLength:200 }), pw2 = aInp('password', { autocomplete:'new-password', required:true, maxLength:200 });
+  const ok = h('input', { type:'checkbox' });
+  const msg = flashBox(), btn = h('button', { class:'btn', type:'submit', text:'Créer mon compte' });
+  const form = h('form', { class:'authform', novalidate:true },
+    aField('Adresse e-mail', email), aField('Pseudo (facultatif)', name, 'Visible seulement par vous et l\'administratrice.'),
+    aField('Mot de passe', pw, `Au moins ${PW_MIN} caractères.`), aField('Confirmer le mot de passe', pw2),
+    h('label', { class:'xbox' }, ok, h('span', { text:'J\'accepte que mon adresse e-mail, mon pseudo, ma progression et mes signalements soient enregistrés pour mon compte (voir « Données et sécurité »).' })),
+    h('div', { class:'row' }, btn), msg);
+  form.addEventListener('submit', busyBtn(btn, msg, async () => {
+    const m = email.value.trim().toLowerCase(), err = !mailOk(m) ? 'Adresse e-mail invalide.' : pwOk(pw.value, pw2.value) || (!ok.checked ? 'Cochez la case d\'accord pour créer un compte.' : '');
+    if (err) { msg.className = 'msg ko'; msg.textContent = err; return; }
+    const nm = name.value.trim().slice(0, 40);
+    const j = await gotrue('signup?redirect_to=' + encodeURIComponent(siteBase()), { email: m, password: pw.value, data: nm ? { display_name: nm } : {} });
+    pw.value = pw2.value = '';
+    const s = sessFrom(j);
+    if (s) { AUTH.flash = { cls:'ok', text:'✓ Compte créé : vous êtes connecté.' }; await afterLogin(s, '#compte'); return; }
+    form.replaceChildren(h('p', { class:'msg ok', text:`Presque fini : ouvrez l'e-mail envoyé à ${m} et cliquez sur le lien pour confirmer votre adresse. Vous serez alors connecté.` }),
+      h('p', { class:'small', text:'Rien reçu après quelques minutes ? Regardez dans les courriers indésirables. Si un compte existait déjà avec cette adresse, utilisez « Mot de passe oublié ».' }));
+  }));
+  authPage('Créer un compte', 'Gratuit. Votre progression est enregistrée dans votre compte et vous pouvez signaler une erreur dans un exercice.', form,
+    h('p', { class:'small authlinks' }, 'Déjà un compte ? ', h('a', { href:'#connexion', text:'Se connecter' })));
+  email.focus();
+}
+function viewForgot() {
+  const email = aInp('email', { autocomplete:'email', required:true, maxLength:320, value: authOn() ? AUTH.s.user.email : '' });
+  const msg = flashBox(), btn = h('button', { class:'btn', type:'submit', text:'Recevoir le lien' });
+  const form = h('form', { class:'authform', novalidate:true }, aField('Adresse e-mail du compte', email), h('div', { class:'row' }, btn), msg);
+  form.addEventListener('submit', busyBtn(btn, msg, async () => {
+    const m = email.value.trim().toLowerCase();
+    if (!mailOk(m)) { msg.className = 'msg ko'; msg.textContent = 'Adresse e-mail invalide.'; return; }
+    await gotrue('recover?redirect_to=' + encodeURIComponent(siteBase()), { email: m });
+    msg.className = 'msg ok'; msg.textContent = `Si un compte existe pour ${m}, un e-mail vient de partir avec un lien pour choisir un nouveau mot de passe.`;
+  }));
+  authPage('Mot de passe oublié', 'Indiquez l\'adresse de votre compte : vous recevrez un lien pour choisir un nouveau mot de passe.', form,
+    h('p', { class:'small authlinks' }, h('a', { href:'#connexion', text:'Retour à la connexion' })));
+}
+function passwordForm(onDone) {
+  const pw = aInp('password', { autocomplete:'new-password', minLength: PW_MIN, maxLength:200 }), pw2 = aInp('password', { autocomplete:'new-password', maxLength:200 });
+  const msg = h('p', { class:'msg', role:'status' }), btn = h('button', { class:'btn', type:'submit', text:'Enregistrer le mot de passe' });
+  const form = h('form', { class:'authform', novalidate:true }, aField('Nouveau mot de passe', pw, `Au moins ${PW_MIN} caractères.`), aField('Confirmer', pw2), h('div', { class:'row' }, btn), msg);
+  form.addEventListener('submit', busyBtn(btn, msg, async () => {
+    const err = pwOk(pw.value, pw2.value);
+    if (err) { msg.className = 'msg ko'; msg.textContent = err; return; }
+    await gotrue('user', { password: pw.value }, { method:'PUT', token: await authToken() });
+    pw.value = pw2.value = '';
+    msg.className = 'msg ok'; msg.textContent = '✓ Mot de passe changé.';
+    if (onDone) onDone();
+  }));
+  return form;
+}
+function viewNewPass() {
+  if (!authOn()) { AUTH.flash = { cls:'ko', text:'Ce lien n\'est plus valable : demandez-en un nouveau.' }; return viewForgot(); }
+  authPage('Nouveau mot de passe', null, flashBox(), passwordForm(() => { AUTH.flash = { cls:'ok', text:'✓ Mot de passe changé : vous êtes connecté.' }; setTimeout(() => { location.hash = '#compte'; }, 600); }));
+}
+function viewAccount() {
+  if (!authOn()) { AUTH.next = '#compte'; return viewLogin(); }
+  const p = AUTH.prof || {}, adm = isAdmin();
+  const name = aInp('text', { maxLength:40, value: p.display_name || '' });
+  const nmsg = h('p', { class:'msg', role:'status' }), nbtn = h('button', { class:'btn small', type:'button', text:'Enregistrer le pseudo' });
+  nbtn.addEventListener('click', busyBtn(nbtn, nmsg, async () => {
+    const v = name.value.trim().slice(0, 40);
+    await rest(`profiles?id=eq.${AUTH.s.user.id}`, { method:'PATCH', headers:{ Prefer:'return=minimal' }, body:{ display_name: v || null } });
+    if (AUTH.prof) AUTH.prof.display_name = v || null;
+    nmsg.className = 'msg ok'; nmsg.textContent = '✓ Pseudo enregistré.';
+  }));
+  const sync = h('p', { class:'msg ' + (AUTH.sync === 'ko' ? 'ko' : 'ok'), 'data-sync-status':'', text: syncText() });
+  const smsg = h('p', { class:'msg' }), sbtn = h('button', { class:'btn small ghost', type:'button', text:'Synchroniser maintenant' });
+  sbtn.addEventListener('click', busyBtn(sbtn, smsg, async () => { if (!AUTH.pulled) await syncPull(); else await syncPush(); }));
+  const omsg = h('p', { class:'msg' }), out = h('button', { class:'btn ghost', type:'button', text:'Se déconnecter' });
+  out.addEventListener('click', busyBtn(out, omsg, async () => {
+    if (AUTH.timer) { clearTimeout(AUTH.timer); AUTH.timer = 0; await syncPush(); }
+    const tok = AUTH.s && AUTH.s.access_token;
+    try { if (tok) await gotrue('logout', null, { token: tok }); } catch (e) {}
+    authEnd(); AUTH.flash = { cls:'ok', text:'Vous êtes déconnecté. Votre progression reste aussi dans ce navigateur.' }; location.hash = '#connexion';
+  }));
+  const dmsg = h('p', { class:'msg' });
+  const del = adm ? h('p', { class:'small', text:'Le compte administrateur ne peut pas être supprimé depuis le site.' })
+    : confirmBtn('Supprimer mon compte', 'Cliquez encore : suppression définitive', async () => {
+      try { await rpc('delete_my_account'); authEnd(); AUTH.flash = { cls:'ok', text:'Votre compte et vos données en ligne sont supprimés.' }; location.hash = '#connexion'; }
+      catch (e) { dmsg.className = 'msg ko'; dmsg.textContent = errText(e); }
+    });
+  const mine = h('div', null, h('p', { class:'small', text:'Chargement…' }));
+  rest(`reports?select=id,exercise_id,message,status,created_at&order=created_at.desc&limit=50`).then(rows => {
+    mine.replaceChildren(rows && rows.length ? h('ul', { class:'replist' }, rows.map(r => h('li', null,
+      h('span', { class:'tag ' + (r.status === 'open' ? 'tag-warn' : 'tag-ok'), text: r.status === 'open' ? 'En attente' : 'Traité' }), ' ',
+      BYID[r.exercise_id] ? h('a', { href:'#ex-' + r.exercise_id, text: BYID[r.exercise_id].title }) : h('span', { text: r.exercise_id }),
+      h('span', { class:'small', text:' · ' + fmtDate(String(r.created_at).slice(0, 16).replace('T', ' ')) }),
+      h('p', { class:'small', text: r.message })))) : h('p', { class:'small', text:'Aucun signalement envoyé. Pour en faire un : ouvrez un exercice, puis « Signaler un problème ».' }));
+  }, e => { mine.replaceChildren(h('p', { class:'msg ko', text: errText(e) })); });
+  mount(h('section', { class:'band wrap' },
+    h('h1', { text:'Mon compte' }), flashBox(),
+    p.banned ? h('p', { class:'msg ko', text:'Ce compte est bloqué par la modération : votre progression n\'est plus enregistrée en ligne et vous ne pouvez plus envoyer de signalement.' }) : null,
+    h('div', { class:'panels', style:{ marginTop:'14px' } },
+      h('div', { class:'panel' }, h('h2', { text:'Profil' }),
+        h('p', null, h('b', { text:'Adresse e-mail : ' }), AUTH.s.user.email),
+        adm ? h('p', null, h('span', { class:'tag tag-ok', text:'Administratrice' }), ' ', h('a', { href:'#moderation', text:'Ouvrir la modération' })) : null,
+        aField('Pseudo', name), h('div', { class:'row' }, nbtn), nmsg),
+      h('div', { class:'panel' }, h('h2', { text:'Progression' }),
+        h('p', { class:'small', text:'Vos résultats, vos erreurs à revoir et vos brouillons de Schreiben sont enregistrés dans votre compte. Connectez-vous sur un autre appareil pour les retrouver.' }),
+        sync, h('div', { class:'row' }, sbtn), smsg),
+      h('div', { class:'panel' }, h('h2', { text:'Mot de passe' }), passwordForm()),
+      h('div', { class:'panel' }, h('h2', { text:'Mes signalements' }), mine),
+      h('div', { class:'panel' }, h('h2', { text:'Session' }), h('div', { class:'row' }, out), omsg,
+        h('h3', { text:'Supprimer le compte' }),
+        h('p', { class:'small', text:'Supprime votre compte, votre progression en ligne et votre pseudo. Vos signalements restent visibles pour la modération, sans votre nom. La progression de ce navigateur n\'est pas effacée.' }),
+        del, dmsg))));
+}
+
+/* ---------- Signaler un problème (sur chaque exercice) ---------- */
+function reportBox(ex) {
+  if (!PUBLIC_SITE || !ex || !ex.id) return null;
+  const body = h('div', { class:'repbody' });
+  const fill = () => {
+    if (!authOn()) {
+      body.replaceChildren(h('p', { class:'small' }, 'Connectez-vous pour signaler une erreur : ', h('a', { href:'#connexion', text:'se connecter', onclick: () => { AUTH.next = '#ex-' + ex.id; } }), ' ou ', h('a', { href:'#inscription', text:'créer un compte', onclick: () => { AUTH.next = '#ex-' + ex.id; } }), '.'));
+      return;
+    }
+    const ta = h('textarea', { rows:3, maxLength:1000, class:'inp', 'aria-label':'Décrivez le problème', placeholder:'Exemple : à la question 3, la réponse b me semble aussi possible, car…' });
+    const msg = h('p', { class:'msg', role:'status' }), btn = h('button', { class:'btn small', type:'button', text:'Envoyer le signalement' });
+    btn.addEventListener('click', busyBtn(btn, msg, async () => {
+      const t = ta.value.trim();
+      if (t.length < 5) { msg.className = 'msg ko'; msg.textContent = 'Décrivez le problème en quelques mots (5 caractères au moins).'; return; }
+      try { await rest('reports', { method:'POST', headers:{ Prefer:'return=minimal' }, body:{ exercise_id: ex.id, message: t } }); }
+      catch (e) { if (e.code === '42501') e.message = 'Signalement refusé : cet exercice n\'est pas public, ou votre compte est bloqué.'; throw e; }
+      ta.value = ''; msg.className = 'msg ok'; msg.textContent = '✓ Merci : signalement envoyé à l\'administratrice. Vous suivez son état dans « Mon compte ».';
+    }));
+    body.replaceChildren(ta, h('div', { class:'row' }, btn), msg);
+  };
+  fill();
+  return h('details', { class:'report' }, h('summary', { text:'Signaler un problème dans cet exercice' }), body);
+}
+
+/* ---------- Modération (administratrice) ---------- */
+const MOD = { tab:'reports', rep:'open', exq:'', exf:'all' };
+const when = s => s ? fmtDate(String(s).slice(0, 16).replace('T', ' ')) : '—';
+function viewModeration() {
+  if (!authOn()) { AUTH.next = '#moderation'; return viewLogin(); }
+  if (!isAdmin()) {
+    mount(h('section', { class:'band wrap' }, h('h1', { text:'Modération' }),
+      h('p', { class:'msg ko', text: AUTH.prof ? 'Cette page est réservée à l\'administratrice du site.' : 'Vérification de votre compte…' })));
+    if (!AUTH.prof) loadProfile().then(() => { if ((location.hash || '').slice(1) === 'moderation') viewModeration(); }).catch(() => {});
+    return;
+  }
+  const stats = h('div', { class:'modstats' });
+  const paint = () => {
+    const o = AUTH.overview;
+    stats.replaceChildren(...(o ? [['Membres', o.users], ['Bloqués', o.banned], ['Signalements en attente', o.open_reports], ['Exercices publics', o.ex_public], ['Exercices masqués', o.ex_private], ['Décidés en modération', o.ex_locked]] : [])
+      .map(([l, v]) => h('div', { class:'mstat' }, h('b', { text: String(v) }), h('span', { text: l }))));
+  };
+  paint();
+  refreshOverview().then(paint);
+  const pane = h('div', { class:'modpane' });
+  const tabs = [['reports', 'Signalements'], ['users', 'Membres'], ['ex', 'Exercices'], ['log', 'Journal']];
+  const bar = h('div', { class:'chips modtabs' }, tabs.map(([k, l]) => h('button', { class:'chip', type:'button', 'aria-pressed': String(MOD.tab === k), text: l, onclick: () => { MOD.tab = k; bar.querySelectorAll('.chip').forEach((c, i) => c.setAttribute('aria-pressed', String(tabs[i][0] === k))); show(); } })));
+  const show = () => ({ reports: modReports, users: modUsers, ex: modExercises, log: modLog })[MOD.tab](pane, () => refreshOverview().then(paint));
+  mount(h('section', { class:'band wrap' }, h('h1', { text:'Modération' }),
+    h('p', { class:'lead', text:'Signalements des apprenants, comptes des membres, visibilité des exercices. Chaque action est inscrite au journal.' }),
+    stats, bar, pane));
+  show();
+}
+function modLoading(pane) { pane.replaceChildren(h('p', { class:'small', text:'Chargement…' })); }
+function modFail(pane, e, again) { pane.replaceChildren(h('p', { class:'msg ko', text: errText(e) }), h('button', { class:'btn small ghost', type:'button', text:'Réessayer', onclick: again })); }
+async function modReports(pane, done) {
+  modLoading(pane);
+  let rows; try { rows = await rpc('admin_list_reports', { p_status: MOD.rep === 'all' ? null : MOD.rep }); } catch (e) { return modFail(pane, e, () => modReports(pane, done)); }
+  const filt = h('div', { class:'row' }, [['open', 'En attente'], ['resolved', 'Traités'], ['all', 'Tous']].map(([k, l]) =>
+    h('button', { class:'btn small ' + (MOD.rep === k ? '' : 'ghost'), type:'button', text: l, onclick: () => { MOD.rep = k; modReports(pane, done); } })));
+  const list = h('ul', { class:'modlist' }, rows.map(r => {
+    const msg = h('p', { class:'msg' });
+    const act = async (fn, args, ok) => { try { await rpc(fn, args); msg.className = 'msg ok'; msg.textContent = ok; done(); setTimeout(() => modReports(pane, done), 500); } catch (e) { msg.className = 'msg ko'; msg.textContent = errText(e); } };
+    return h('li', null,
+      h('div', { class:'row sp' }, h('div', null,
+        h('span', { class:'tag ' + (r.status === 'open' ? 'tag-warn' : 'tag-ok'), text: r.status === 'open' ? 'En attente' : 'Traité' }), ' ',
+        BYID[r.exercise_id] ? h('a', { href:'#ex-' + r.exercise_id, text: r.exercise_title }) : h('b', { text: r.exercise_title }),
+        h('span', { class:'small', text:` · ${r.user_email} · ${when(r.created_at)}` })),
+        h('div', { class:'row' },
+          r.status === 'open' ? h('button', { class:'btn small', type:'button', text:'Marquer comme traité', onclick: () => act('admin_set_report_status', { p_id: r.id, p_status:'resolved' }, '✓ Marqué comme traité.') })
+            : h('button', { class:'btn small ghost', type:'button', text:'Rouvrir', onclick: () => act('admin_set_report_status', { p_id: r.id, p_status:'open' }, '✓ Rouvert.') }),
+          confirmBtn('Supprimer', 'Confirmer', () => act('admin_delete_report', { p_id: r.id }, '✓ Signalement supprimé.')))),
+      h('p', { class:'repmsg', text: r.message }), msg);
+  }));
+  pane.replaceChildren(filt, rows.length ? list : h('p', { class:'small', text: MOD.rep === 'open' ? 'Aucun signalement en attente.' : 'Aucun signalement.' }));
+}
+async function modUsers(pane, done) {
+  modLoading(pane);
+  let rows; try { rows = await rpc('admin_list_users'); } catch (e) { return modFail(pane, e, () => modUsers(pane, done)); }
+  const list = h('ul', { class:'modlist' }, rows.map(u => {
+    const msg = h('p', { class:'msg' });
+    const act = async (fn, args, ok) => { try { await rpc(fn, args); msg.className = 'msg ok'; msg.textContent = ok; done(); setTimeout(() => modUsers(pane, done), 500); } catch (e) { msg.className = 'msg ko'; msg.textContent = errText(e); } };
+    const admin = u.role === 'admin';
+    return h('li', null,
+      h('div', { class:'row sp' }, h('div', null,
+        h('b', { text: u.email }), u.display_name ? h('span', { text:' (' + u.display_name + ')' }) : null, ' ',
+        admin ? h('span', { class:'tag tag-ok', text:'Administratrice' }) : u.banned ? h('span', { class:'tag tag-ko', text:'Bloqué' }) : h('span', { class:'tag tag-mute', text:'Membre' }),
+        !u.confirmed ? h('span', { class:'tag tag-warn', text:'Adresse non confirmée' }) : null,
+        h('p', { class:'small', text:`Inscrit le ${when(u.created_at)} · dernière connexion : ${when(u.last_sign_in_at)} · ${u.reports} signalement(s)` })),
+        admin ? null : h('div', { class:'row' },
+          u.banned ? h('button', { class:'btn small ghost', type:'button', text:'Débloquer', onclick: () => act('admin_set_banned', { p_user: u.id, p_banned: false }, '✓ Compte débloqué.') })
+            : confirmBtn('Bloquer', 'Confirmer le blocage', () => act('admin_set_banned', { p_user: u.id, p_banned: true }, '✓ Compte bloqué : connexion et envois refusés.'), 'btn small ghost'),
+          confirmBtn('Supprimer', 'Suppression définitive', () => act('admin_delete_user', { p_user: u.id }, '✓ Compte supprimé.')))),
+      msg);
+  }));
+  pane.replaceChildren(h('p', { class:'small', text:'Bloquer : le membre ne peut plus se connecter ni rien envoyer. Supprimer : son compte et sa progression en ligne sont effacés ; ses signalements restent, sans nom.' }), list);
+}
+async function modExercises(pane, done) {
+  modLoading(pane);
+  let rows; try { rows = await rpc('admin_list_exercises'); } catch (e) { return modFail(pane, e, () => modExercises(pane, done)); }
+  const q = h('input', { type:'search', class:'inp', placeholder:'Chercher un titre…', value: MOD.exq, 'aria-label':'Chercher un exercice' });
+  const list = h('ul', { class:'modlist' });
+  const fl = h('div', { class:'row' }, [['all', 'Tous'], ['public', 'Publics'], ['private', 'Masqués'], ['lock', 'Décidés en modération']].map(([k, l]) =>
+    h('button', { class:'btn small ' + (MOD.exf === k ? '' : 'ghost'), type:'button', text: l, onclick: () => { MOD.exf = k; modExercises(pane, done); } })));
+  const draw = () => {
+    const s = MOD.exq.trim().toLowerCase();
+    const sel = rows.filter(x => (MOD.exf === 'all' || (MOD.exf === 'lock' ? x.mod_lock : x.visibility === MOD.exf)) && (!s || String(x.title).toLowerCase().includes(s) || x.id.toLowerCase().includes(s)));
+    list.replaceChildren(...sel.slice(0, 300).map(x => {
+      const msg = h('p', { class:'msg' });
+      const act = async (fn, args, ok) => { try { await rpc(fn, args); msg.className = 'msg ok'; msg.textContent = ok; done(); supaPublicLoad(); setTimeout(() => modExercises(pane, done), 500); } catch (e) { msg.className = 'msg ko'; msg.textContent = errText(e); } };
+      const pub = x.visibility === 'public';
+      return h('li', null, h('div', { class:'row sp' },
+        h('div', null,
+          pub && BYID[x.id] ? h('a', { href:'#ex-' + x.id, text: x.title }) : h('b', { text: x.title }),
+          h('span', { class:'small', text:` · ${CPART[x.part] ? CPART[x.part].label : x.part} · ${x.origin === 'site' ? 'Claude (IA)' : 'ajouté par vous'}` }), ' ',
+          h('span', { class:'tag ' + (pub ? 'tag-ok' : 'tag-mute'), text: pub ? 'Public' : 'Masqué' }),
+          x.mod_lock ? h('span', { class:'tag tag-warn', text:'Décision de modération' }) : null),
+        h('div', { class:'row' },
+          pub ? confirmBtn('Masquer', 'Confirmer', () => act('admin_set_visibility', { p_id: x.id, p_visibility:'private' }, '✓ Exercice masqué sur le site.'), 'btn small ghost')
+            : h('button', { class:'btn small', type:'button', text:'Publier', onclick: () => act('admin_set_visibility', { p_id: x.id, p_visibility:'public' }, '✓ Exercice publié.') }),
+          x.mod_lock ? h('button', { class:'btn small ghost', type:'button', text:'Annuler la décision', title:'La version Claude décidera de nouveau de la visibilité au prochain envoi', onclick: () => act('admin_unlock_exercise', { p_id: x.id }, '✓ Décision annulée : la version Claude décide de nouveau.') }) : null)), msg);
+    }));
+    if (sel.length > 300) list.append(h('li', { class:'small', text:`${sel.length - 300} autres : affinez la recherche.` }));
+    if (!sel.length) list.append(h('li', { class:'small', text:'Aucun exercice.' }));
+  };
+  q.addEventListener('input', () => { MOD.exq = q.value; draw(); });
+  draw();
+  pane.replaceChildren(h('p', { class:'small', text:'Masquer ou publier ici est une décision de modération : elle reste valable même après un nouvel envoi depuis la version Claude, jusqu\'à « Annuler la décision ». Pour modifier le contenu d\'un exercice, utilisez l\'éditeur de la version Claude.' }), q, fl, list);
+}
+async function modLog(pane) {
+  modLoading(pane);
+  let rows; try { rows = await rpc('admin_list_log', { p_limit: 300 }); } catch (e) { return modFail(pane, e, () => modLog(pane)); }
+  pane.replaceChildren(rows.length ? h('ul', { class:'modlist log' }, rows.map(l => h('li', null,
+    h('span', { class:'small', text: when(l.at) + ' · ' }), h('b', { text: l.action }), ' ', h('span', { text: l.target }),
+    l.detail ? h('span', { class:'small', text:' — ' + l.detail }) : null))) : h('p', { class:'small', text:'Aucune action de modération pour le moment.' }));
 }
 
 /* ========== Confort de lecture : ambiance (auto, clair, sépia, nuit), taille et police des textes ========== */
@@ -6492,6 +7083,7 @@ function start(data) {
 window.addEventListener('hashchange', route);
 try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ id: CUR ? CUR.id : null, ans: CUR ? CUR.st.ans : null })); } catch (e) {}
 initAdmin();
+authInit();
 initComfort();
 initAI();
 const hot = window.claude && window.claude.hot;

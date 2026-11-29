@@ -15,10 +15,11 @@ To update the site later, upload the new `index.html` in the same way: it replac
 
 - All the exercises of the site, with their corrections, hints, translations, timers and mock exams.
 - It is linked to your Supabase database: when the page opens, it reads the exercises marked **public** there, with the public "publishable" key only (it can read, never write). New public exercises appear without uploading a new file. If Supabase cannot be reached, the page uses the exercises built into it.
-- Each visitor's progress is saved only in their own browser. There is no cookie and no tracker.
+- Accounts (optional): sign up, log in, forgotten password, "Mon compte". A signed-in learner's progress is also saved in Supabase, so it follows them to other devices, and they can report a problem in any exercise. Passwords are handled by Supabase Auth (stored only as a hash, never in this page). Without an account, progress stays only in the visitor's browser. There is no cookie and no tracker.
+- Moderation, for the administrator account (maryembenammar068@gmail.com) only: reported problems, member accounts (block, unblock, delete), exercise visibility, and a journal of every action. The database checks the administrator role on every action, not just this page.
 
 ## What stays in the Claude version only
 
 - The owner area: editor, "Complete with Claude", German auto-correction, history.
-- The exercises you added yourself in the Claude version (they are stored in its online database, not in this file).
+- Editing exercise content: done in the Claude version, then sent to Supabase automatically.
 - The private inventory of the source folder (Drive links): it is deliberately left out of this public page.
