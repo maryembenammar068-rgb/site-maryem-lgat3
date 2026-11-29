@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="Entraînement gratuit et sans traceur à l'examen telc Deutsch B2 : écrit et oral, exercices originaux corrigés, examens blancs chronométrés, révision des erreurs.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CWKD0cEeAE9GSXiUt3oixyHUbQdPpOfsPJFFwQunMJo='; style-src 'sha256-KFwt0oZ5Q4ufBG0l3YiKiY0MyA94kEQKAorh2yWJAT8='; img-src 'self' data:; font-src 'none'; connect-src https://dorxijjasrceadyppfkw.supabase.co; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Entraînement gratuit et sans traceur à l'examen telc Deutsch B2 : écrit et oral, exercices corrigés, examens blancs chronométrés, révision des erreurs.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-I5dVXTRNODugxpefIjVMr5IW4TvENXOhuSMZu5oIV78='; style-src 'sha256-KFwt0oZ5Q4ufBG0l3YiKiY0MyA94kEQKAorh2yWJAT8='; img-src 'self' data:; font-src 'none'; connect-src https://dorxijjasrceadyppfkw.supabase.co; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>B2 Kompass</title>
 <style>
 /* STYLE « cartes modernes » (novembre 2026) : la mise en page change, les couleurs d'origine restent
@@ -900,7 +900,7 @@ div.adzb .zm{font-style:italic}
     <main id="app" tabindex="-1"><p class="wrap band">Chargement… Si rien ne s'affiche, activez JavaScript.</p></main>
     <footer class="foot">
       <div class="wrap">
-        <p><b>B2 Kompass</b> · entraînement gratuit à l'examen telc Deutsch B2, écrit et oral. Exercices originaux rédigés par Claude (IA) : leur statut de vérification est affiché sur chacun.</p>
+        <p><b>B2 Kompass</b> · entraînement gratuit à l'examen telc Deutsch B2, écrit et oral. Exercices rédigés par Claude (IA) ou ajoutés par la propriétaire du site : l'origine et le statut de vérification sont affichés sur chacun.</p>
         <p>Site indépendant, sans lien avec telc gGmbH. « telc » est une marque de son propriétaire. Les scores affichés sont des estimations, pas une note officielle.</p>
         <p>Aucun cookie, aucun traceur : votre progression reste dans votre navigateur. <a href="#daten">Données et sécurité</a> · <a href="#uebungen">Tous les exercices</a><span data-admin-nav hidden> · <a href="#admin">Contrôle des exercices</a> <span class="n abadge" data-admin-badge hidden></span></span></p>
       </div>
@@ -3488,7 +3488,9 @@ function viewLib() {
   paint();
   mount(h('section', { class:'band wrap' },
     h('h1', { text:'Exercices' }),
-    h('p', { class:'lead', text:`${ALL.length} exercices originaux au format de l'examen. Tous ont été rédigés par Claude (IA) pour ce site : leur statut (IA · non vérifié, correction incomplète…) est affiché sur chaque carte.` }),
+    h('p', { class:'lead', text: (() => { const mine = ALL.filter(e => e.userMade || e.imported).length, ia = ALL.length - mine;
+      return mine ? `${ALL.length} exercices au format de l'examen : ${ia} rédigés par Claude (IA) pour ce site et ${mine} ajoutés par ${PUBLIC_SITE ? 'la propriétaire du site' : 'vous'}. L'origine et le statut (IA · non vérifié, à vérifier, correction incomplète…) sont affichés sur chaque exercice.`
+        : `${ALL.length} exercices originaux au format de l'examen. Tous ont été rédigés par Claude (IA) pour ce site : leur statut (IA · non vérifié, correction incomplète…) est affiché sur chaque carte.`; })() }),
     h('div', { class:'filters' }, search,
       chips('cat', [['all', 'Tout'], ['lesen', 'Lesen'], ['sprach', 'Sprachbausteine'], ['hoeren', 'Hören'], ['schreiben', 'Schreiben'], ['sprechen', 'Sprechen']]),
       chips('st', [['all', 'Tous'], ['new', 'Nouveaux'], ['ko', 'À revoir'], ['ok', 'Réussis (≥ 80 %)']])),
@@ -4191,12 +4193,13 @@ function originLine(e) {
   const st = statusOf(e);
   const parts = [h('b', { text:'Origine : ' })];
   if (e.imported) { const c = cat().byId[e.impCluster]; parts.push(`exercice importé (${c ? c.srcs.map(s => SRC_LABEL[s]).join(', ') : 'source externe'}) avec autorisation : ${e.impRights}. `); }
+  else if (e.userMade && PUBLIC_SITE) parts.push('ajouté par la propriétaire du site. ');
   else if (e.userMade) parts.push(`créé par vous${e.createdAt ? ' le ' + fmtDate(e.createdAt) : ''}${e.editedAt && e.editedAt !== e.createdAt ? ', modifié le ' + fmtDate(e.editedAt) : ''}. `);
   else if (e.edited) parts.push(`${ORIGIN_IA}, modifié par vous le ${fmtDate(e.editedAt)}. `);
   else parts.push(ORIGIN_IA + '. ');
   if (st.s === 'verifie') parts.push(`Correction vérifiée par le propriétaire — source : ${st.o.src}. `);
   else if (e.imported) parts.push('Correction importée, pas encore vérifiée. ');
-  else if (e.userMade || e.edited) parts.push('Contenu saisi par vous, pas encore vérifié avec une source. ');
+  else if (e.userMade || e.edited) parts.push(PUBLIC_SITE ? 'Contenu saisi par la propriétaire du site, pas encore vérifié avec une source. ' : 'Contenu saisi par vous, pas encore vérifié avec une source. ');
   else parts.push('Réponses contrôlées automatiquement (cohérence), mais non vérifiées par une source fiable. ');
   const ai = aiCount(e);
   if (ai.gen + ai.auto) parts.push(h('b', { text:'Indices, preuves et explications : ' }), [ai.gen && `${ai.gen} texte(s) rédigé(s) par l'IA (Claude)`, ai.auto && `${ai.auto} phrase(s) repérée(s) automatiquement`].filter(Boolean).join(' et ') + ', non vérifié(s) : chacun porte une étiquette. ');
