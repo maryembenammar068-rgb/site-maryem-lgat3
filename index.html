@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Entraînement gratuit et sans traceur à l'examen telc Deutsch B2 : écrit et oral, exercices originaux corrigés, examens blancs chronométrés, révision des erreurs.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RClXSHhLeWKQ/x+oFzcc9zLjlv7R7eCWuyCEIDff2GU='; style-src 'sha256-7X2CEompuaxyuxOdZKCXF9jXevVDVH99vMVcpHQIc8U='; img-src 'self' data:; font-src 'none'; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CWKD0cEeAE9GSXiUt3oixyHUbQdPpOfsPJFFwQunMJo='; style-src 'sha256-KFwt0oZ5Q4ufBG0l3YiKiY0MyA94kEQKAorh2yWJAT8='; img-src 'self' data:; font-src 'none'; connect-src https://dorxijjasrceadyppfkw.supabase.co; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>B2 Kompass</title>
 <style>
 /* STYLE « cartes modernes » (novembre 2026) : la mise en page change, les couleurs d'origine restent
@@ -831,6 +831,10 @@ div.adzb .zm{font-style:italic}
 .sitc .slot{max-width:100%}
 .xbox{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);cursor:pointer;min-height:38px}
 .xbox input{width:18px;height:18px;accent-color:var(--mc,var(--brand))}
+.supast{margin:10px 0 4px;font-size:14.5px;min-height:1.4em}
+.supast.ok{color:var(--ok)}
+.supast.ko{color:var(--ko)}
+.panel.supa .row{margin-top:8px}
 
 </style>
 </head>
@@ -4099,8 +4103,9 @@ const AKEY = 'b2kompass.admin.v1';
 const ADM = { mode:'local', owner: !PUBLIC_SITE, editor:false, ready:false, note:'', err:'', uid:'local', data:{ ex:{}, inv:{} }, imports:[], journal:[], edits:{}, pages:{}, lastRefresh:'', stale:false, db:null };
 const sStr = (x, n) => typeof x === 'string' ? x.slice(0, n) : '';
 function cleanControl(o) {
-  const out = { ex:{}, inv:{} };
+  const out = { ex:{}, inv:{}, pubMine:false };
   if (!o || typeof o !== 'object') return out;
+  out.pubMine = o.pubMine === true;
   if (o.ex && typeof o.ex === 'object') for (const k of Object.keys(o.ex)) {
     if (!/^[\w:.-]{1,120}$/.test(k)) continue; const v = o.ex[k] || {};
     if (v.s === 'verifie' && sStr(v.src, 300).trim().length >= 5) out.ex[k] = { s:'verifie', src:sStr(v.src, 300), at:sStr(v.at, 30), cv: v.cv === true };
@@ -4133,7 +4138,7 @@ function loadLocal() {
 }
 function saveLocal() {
   const imports = {}; ADM.imports.forEach(i => { imports[i.id] = i; });
-  try { localStorage.setItem(AKEY, JSON.stringify({ v:2, ex:ADM.data.ex, inv:ADM.data.inv, imports, journal:ADM.journal.slice(0, 1000), lastRefresh:ADM.lastRefresh, edits:ADM.edits, pages:ADM.pages })); ADM.err = ''; return true; }
+  try { localStorage.setItem(AKEY, JSON.stringify({ v:2, ex:ADM.data.ex, inv:ADM.data.inv, pubMine:ADM.data.pubMine === true, imports, journal:ADM.journal.slice(0, 1000), lastRefresh:ADM.lastRefresh, edits:ADM.edits, pages:ADM.pages })); ADM.err = ''; return true; }
   catch (e) { ADM.err = 'Enregistrement impossible dans ce navigateur (stockage plein ou bloqué).'; return false; }
 }
 const canWrite = () => ADM.owner && ADM.ready;
@@ -4155,7 +4160,7 @@ async function logOp(act, target, detail) {
 }
 async function saveControl() {
   if (!canWrite()) return false;
-  if (ADM.mode === 'online') return queue(() => dbCall(() => ADM.db.doc('admin/control').set({ v:2, ex:ADM.data.ex, inv:ADM.data.inv, lastRefresh:ADM.lastRefresh })));
+  if (ADM.mode === 'online') return queue(() => dbCall(() => ADM.db.doc('admin/control').set({ v:2, ex:ADM.data.ex, inv:ADM.data.inv, pubMine:ADM.data.pubMine === true, lastRefresh:ADM.lastRefresh })));
   return saveLocal();
 }
 async function saveImport(imp) {
@@ -4214,7 +4219,7 @@ async function initAdmin() {
   ADM.editor = !ADM.owner && !!(user && user.canEdit && user.canEdit());
   try { ADM.uid = (user && user.id && await user.id()) || (ADM.owner ? 'propriétaire' : 'inconnu'); } catch (e) { ADM.uid = ADM.owner ? 'propriétaire' : 'inconnu'; }
   if (!db) { ADM.mode = 'local'; if (!user) { ADM.owner = true; loadLocal(); registerImports(); } else ADM.note = 'Stockage en ligne indisponible dans cette vue : contrôle en lecture seule.'; ADM.ready = true; rerenderIf(); return; }
-  ADM.mode = 'online'; ADM.db = db; ADM.data = { ex:{}, inv:{} };
+  ADM.mode = 'online'; ADM.db = db; ADM.data = { ex:{}, inv:{}, pubMine:false };
   let got = 0; const need = ADM.owner || ADM.editor ? 5 : 4;
   const done = () => { got++; if (got >= need) { clearTimeout(t); ADM.note = ''; } ADM.ready = true; rerenderIf(); };
   const t = setTimeout(() => { ADM.note = 'Les données enregistrées ne sont pas encore joignables ; les chiffres peuvent être incomplets.'; ADM.ready = true; rerenderIf(); }, 10000);
@@ -4424,7 +4429,7 @@ function viewAdmin() {
   }
   const C = computeAll();
   const S = C.S;
-  const tabs = [['dash', 'Tableau de bord'], ['skills', 'Compétences'], ['list', 'Exercices'], ['cmp', 'Comparaison'], ['dup', 'Doublons'], ['imp', 'Importer'], ['edit', 'Éditeur'], ['export', 'Rapport'], ['docs', 'Documents Drive'], ['hist', `Historique (${ADM.journal.length})`], ['regles', 'Règles']];
+  const tabs = [['dash', 'Tableau de bord'], ['skills', 'Compétences'], ['list', 'Exercices'], ['cmp', 'Comparaison'], ['dup', 'Doublons'], ['imp', 'Importer'], ['edit', 'Éditeur'], ['export', 'Export et Supabase'], ['docs', 'Documents Drive'], ['hist', `Historique (${ADM.journal.length})`], ['regles', 'Règles']];
   const role = ADM.owner ? (ADM.mode === 'online' ? 'Propriétaire · données en ligne, visibles par vos invités en lecture' : 'Propriétaire · mode local : données enregistrées dans ce navigateur') : 'Éditeur · lecture seule';
   const refreshBtn = h('button', { class:'btn small', type:'button', text:'Actualiser les statistiques', onclick: async ev => { ev.target.disabled = true; ev.target.textContent = 'Actualisation…'; await opRefresh(); msg('Statistiques recalculées depuis la base.', true); viewAdmin(); } });
   const repBtn = h('button', { class:'btn small ghost', type:'button', text:'Exporter le rapport', onclick: () => { ADMF.tab = 'export'; viewAdmin(); } });
@@ -4717,6 +4722,110 @@ function paneHist() {
       h('div', { class:'empty', text:'Aucune opération enregistrée pour l\'instant.' }));
 }
 
+/* ---- Envoi vers Supabase ----
+   Le site produit un fichier SQL qui appelle private.import_exercises(...) dans le projet Supabase :
+   exercices d'origine (publics, sauf ceux que vous avez masqués) et vos exercices (privés tant que vos droits de publication ne sont pas confirmés).
+   Relancer le fichier met à jour sans créer de doublons ; Supabase garde l'historique de chaque changement. */
+/* vos exercices : privés par défaut ; publics seulement si vous avez confirmé vos droits de publication */
+const supaMineVis = () => ADM.data && ADM.data.pubMine === true ? 'public' : 'private';
+function supaRows() {
+  const out = [];
+  for (const id of NATIVE_IDS) {
+    const n = NATIVE[id], ed = ADM.edits[id];
+    const content = ed && ed.data ? { ...strip(n), ...deep(ed.data) } : strip(n);
+    out.push({ id, part: partKeyOf(n), kind: n.kind, title: content.title || n.title || id, content, origin:'site', visibility: ed && ed.deleted ? 'private' : 'public' });
+  }
+  for (const ed of Object.values(ADM.edits)) {
+    if (ed.base !== 'new' || ed.deleted || !ed.data || !CPART[ed.part]) continue;
+    out.push({ id: ed.id, part: ed.part, kind: CPART[ed.part].kind, title: ed.data.title || ed.id, content: deep(ed.data), origin:'owner', visibility: supaMineVis() });
+  }
+  for (const imp of ADM.imports) {
+    if (imp.deleted || imp.orphan || !imp.payload || !CPART[imp.part] || out.some(x => x.id === imp.id)) continue;
+    out.push({ id: imp.id, part: imp.part, kind: CPART[imp.part].kind, title: imp.payload.title || imp.title || imp.id, content: deep(imp.payload), origin:'import', visibility: supaMineVis() });
+  }
+  return out.filter(r => /^[A-Za-z0-9_-]{1,80}$/.test(r.id));
+}
+function supaSQL(rows) {
+  const json = JSON.stringify(rows);
+  let tag = 'b2k'; while (json.includes('$' + tag + '$')) tag += 'x';
+  return ['-- B2 Kompass : exercices à importer dans Supabase',
+    `-- Généré le ${new Date().toISOString()} : ${rows.length} exercices (${rows.filter(r => r.visibility === 'public').length} publics, ${rows.filter(r => r.visibility !== 'public').length} privés).`,
+    '-- Supabase > SQL Editor > New query : collez tout ce texte, puis cliquez sur Run.',
+    '-- Relancer ce fichier met à jour les exercices modifiés sans créer de doublons. Chaque changement est inscrit dans private.exercise_history.',
+    `select private.import_exercises($${tag}$${json}$${tag}$::jsonb) as exercices_ajoutes_ou_modifies;`, ''].join('\n');
+}
+function paneSupa() {
+  if (!ADM.owner) return null;
+  const rows = supaRows(), pub = rows.filter(r => r.origin === 'site' && r.visibility === 'public').length, mine = rows.filter(r => r.origin !== 'site').length;
+  const stamp = new Date().toISOString().slice(0, 10);
+  /* le message reste affiché même si la page de contrôle se redessine (l'historique change après chaque envoi) */
+  const status = h('p', { class:'supast' + (SUPA.msg ? ' ' + SUPA.msg.cls : ''), role:'status', text: SUPA.msg ? SUPA.msg.text : '' });
+  const say = (cls, text) => { SUPA.msg = { cls, text }; for (const el of document.querySelectorAll('.panel.supa .supast')) { el.className = 'supast' + (cls ? ' ' + cls : ''); el.textContent = text; } status.className = 'supast' + (cls ? ' ' + cls : ''); status.textContent = text; };
+  const countText = c => c && c.total !== null ? `Dans Supabase : ${c.total} exercice(s), dont ${c.pub} public(s) et ${c.mine} ajouté(s) par vous.` : 'Supabase a répondu.';
+  const showErr = e => say('ko', supaErrText(e));
+  const send = h('button', { class:'btn', type:'button', text:`Envoyer les ${rows.length} exercices vers Supabase` });
+  const check = h('button', { class:'btn ghost', type:'button', text:'Voir ce qui est dans Supabase' });
+  const auto = h('input', { type:'checkbox', checked: supaAutoOn(), onchange: e => supaAutoSet(e.target.checked) });
+  const pubBox = h('input', { type:'checkbox', checked: ADM.data.pubMine === true });
+  pubBox.addEventListener('change', async () => {
+    const on = pubBox.checked, before = ADM.data.pubMine === true;
+    if (on === before) return;
+    pubBox.disabled = true; ADM.data.pubMine = on;
+    const saved = await saveControl();
+    if (saved === false) { ADM.data.pubMine = before; pubBox.checked = before; pubBox.disabled = false; say('ko', 'Réglage non enregistré : réessayez.'); return; }
+    await logOp('publication', 'vos exercices', on ? 'publics sur le site (droits de publication confirmés)' : 'privés (site public : exercices d\'origine seulement)');
+    const ids = supaRows().filter(r => r.origin !== 'site').map(r => `'${r.id}'`);
+    if (ids.length && await supaMcp()) {
+      say('', on ? 'Publication de vos exercices…' : 'Retrait de vos exercices du site public…');
+      try {
+        await supaRun(`update public.exercises set visibility = '${on ? 'public' : 'private'}' where origin in ('owner','import') and id in (${ids.join(',')});`);
+        const c = await supaCount();
+        say('ok', (on ? `✓ Vos ${ids.length} exercices sont maintenant publics. ` : `✓ Vos ${ids.length} exercices sont de nouveau privés. `) + countText(c));
+      } catch (e) { showErr(e); }
+    } else if (ids.length) say('', 'Réglage enregistré : il sera appliqué au prochain envoi vers Supabase.');
+    pubBox.disabled = false;
+  });
+  send.addEventListener('click', async () => {
+    if (SUPA.busy) return;
+    SUPA.busy = true; send.disabled = check.disabled = true; say('', 'Connexion à Supabase…');
+    try {
+      const r = await supaSendAll((i, n) => say('', n > 1 ? `Envoi en cours : partie ${i} sur ${n}…` : 'Envoi en cours…'));
+      say('ok', `✓ ${r.sent} exercices envoyés (${r.changed} ajoutés ou modifiés, les autres étaient déjà à jour). ` + countText(r.count));
+      supaAutoSet(true); auto.checked = true;
+      await logOp('envoi Supabase', 'tous les exercices', `${r.sent} envoyés, ${r.changed} ajoutés ou modifiés ; Supabase : ${r.count.total} exercices dont ${r.count.pub} publics`);
+    } catch (e) { showErr(e); try { await logOp('erreur Supabase', 'envoi complet', supaErrText(e)); } catch (x) {} }
+    SUPA.busy = false;
+    for (const b of document.querySelectorAll('.panel.supa .row .btn')) b.disabled = false;
+    send.disabled = check.disabled = false;
+  });
+  check.addEventListener('click', async () => {
+    check.disabled = true; say('', 'Lecture de Supabase…');
+    try { say('ok', countText(await supaCount())); } catch (e) { showErr(e); }
+    check.disabled = false;
+  });
+  const note = h('p', { class:'small' });
+  const get = () => supaSQL(supaRows());
+  const f1 = h('button', { class:'btn small ghost', type:'button', text:'Télécharger le fichier SQL', onclick: async () => {
+    const ok = download(`b2kompass-supabase-${stamp}.sql`, get(), 'application/sql;charset=utf-8');
+    note.textContent = ok ? 'Téléchargement lancé. S\'il est bloqué, utilisez « Copier le SQL ».' : 'Téléchargement impossible ici : utilisez « Copier le SQL ».';
+    await logOp('export', 'Supabase (fichier SQL)', `${rows.length} exercices, dont ${pub} publics`); } });
+  const f2 = h('button', { class:'btn small ghost', type:'button', text:'Copier le SQL' });
+  f2.addEventListener('click', async () => { copyText(get(), f2, 'Copier le SQL'); await logOp('export', 'Supabase (copie du SQL)', `${rows.length} exercices, dont ${pub} publics`); });
+  if (SUPA.busy) send.disabled = check.disabled = true;
+  supaMcp().then(m => { if (!m) { send.disabled = check.disabled = true; say('ko', SUPA_ERR.not_granted + ' Vous pouvez aussi utiliser le fichier SQL ci-dessous.'); } });
+  return h('div', { class:'panel supa' }, h('h2', { text:'Supabase : votre banque d\'exercices en ligne' }),
+    h('p', { class:'small', text:`Projet ${SUPA.project}. ${rows.length} exercices : ${rows.length - mine} d'origine (${pub} publics, les autres masqués par vous) et ${mine} ajoutés par vous, ${ADM.data.pubMine === true ? 'publiés sur le site public' : 'envoyés en privé : ils n\'apparaissent sur le site public que si vous cochez la case ci-dessous'}. Réponses, aides et traductions comprises. Renvoyer ne crée jamais de doublon ; Supabase garde l'historique de chaque changement.` }),
+    h('div', { class:'row' }, send, check), status,
+    h('label', { class:'xbox' }, auto, h('span', { text:'Envoyer automatiquement chaque exercice que j\'enregistre, masque, restaure ou supprime' })),
+    mine ? h('label', { class:'xbox' }, pubBox, h('span', { text:`Publier aussi mes ${mine} exercices sur le site public : j'ai le droit de diffuser ces textes` })) : null,
+    SUPA.err ? h('p', { class:'warn small', text:'Dernier envoi automatique : ' + SUPA.err }) : null,
+    h('details', null, h('summary', { text:'Sans connexion : fichier SQL à coller dans Supabase' }),
+      h('ol', { class:'small' },
+        h('li', { text:'Cliquez sur « Télécharger le fichier SQL » (ou « Copier le SQL »).' }),
+        h('li', { text:'Dans Supabase, ouvrez votre projet, puis SQL Editor > New query.' }),
+        h('li', { text:'Collez le texte (ou ouvrez le fichier), puis cliquez sur Run.' })),
+      h('div', { class:'row' }, f1, f2), note));
+}
 function paneExport(C) {
   const R = buildReport(C);
   const stamp = new Date().toISOString().slice(0, 10);
@@ -4725,10 +4834,10 @@ function paneExport(C) {
   const b2 = h('button', { class:'btn small ghost', type:'button', text:'Télécharger (JSON)', onclick: async () => { const ok = download(`controle-exercices-${stamp}.json`, R.json, 'application/json'); note.textContent = ok ? 'Téléchargement lancé.' : 'Téléchargement impossible ici : utilisez « Copier ».'; await logOp('export', 'rapport JSON', `${R.n} lignes · ${SRC_NAMES[ADMF.src]}`); } });
   const b3 = h('button', { class:'btn small ghost', type:'button', text:'Copier (CSV)' });
   b3.addEventListener('click', async () => { copyText(R.csv, b3, 'Copier (CSV)'); await logOp('export', 'rapport CSV (copie)', `${R.n} lignes`); });
-  return h('div', { class:'panel' }, h('h2', { text:'Exporter un rapport de contrôle' }),
+  return h('div', null, paneSupa(), h('div', { class:'panel' }, h('h2', { text:'Exporter un rapport de contrôle' }),
     h('p', { class:'small', text:`Le rapport reprend les ${R.n} lignes du tableau détaillé (périmètre : ${SRC_NAMES[ADMF.src]}), avec statistiques, réserves sur l'inventaire et erreurs détectées. Le CSV s'ouvre dans Excel, Google Sheets ou LibreOffice (séparateur « ; »).` }),
     h('div', { class:'row' }, b1, b2, b3), note,
-    h('details', null, h('summary', { text:'Aperçu (20 premières lignes)' }), h('pre', { class:'pre', text: R.csv.split('\n').slice(0, 21).join('\n') })));
+    h('details', null, h('summary', { text:'Aperçu (20 premières lignes)' }), h('pre', { class:'pre', text: R.csv.split('\n').slice(0, 21).join('\n') }))));
 }
 
 function paneRules() {
@@ -4906,6 +5015,7 @@ async function opSaveEdit(id, base, part, data) {
   if (!(await putEdit(doc))) return { err: ADM.err || 'Enregistrement impossible.' };
   rebuildAll();
   await logOp(base === 'new' && !old ? 'création' : 'modification', id, `« ${data.title} » (version ${doc.rev})`);
+  supaSyncOne(id);
   return { ok:true };
 }
 async function opHide(id, hide) {
@@ -4915,22 +5025,23 @@ async function opHide(id, hide) {
   if (!(await putEdit(doc))) return;
   rebuildAll();
   await logOp(hide ? (base === 'new' ? 'corbeille' : 'masquage') : 'restauration', id, `« ${titleOf(id)} »`);
+  supaSyncOne(id);
 }
 async function opRevert(id) {
   const old = ADM.edits[id]; if (!old || !old.data || old.base !== 'native') return;
   const doc = { ...old, data: null, updatedAt: new Date().toISOString(), rev: old.rev + 1, prev: [{ at: old.updatedAt, data: old.data }, ...old.prev].slice(0, 3) };
-  if (await putEdit(doc)) { rebuildAll(); await logOp('retour à l\'original', id, `« ${NATIVE[id].title} » (votre version est gardée dans l'historique des versions)`); }
+  if (await putEdit(doc)) { rebuildAll(); await logOp('retour à l\'original', id, `« ${NATIVE[id].title} » (votre version est gardée dans l'historique des versions)`); supaSyncOne(id); }
 }
 async function opUndo(id) {
   const old = ADM.edits[id]; if (!old || !old.prev.length) return;
   const [p, ...rest] = old.prev;
   const doc = { ...old, data: p.data, updatedAt: new Date().toISOString(), rev: old.rev + 1, prev: old.data ? [{ at: old.updatedAt, data: old.data }, ...rest].slice(0, 3) : rest };
-  if (await putEdit(doc)) { rebuildAll(); await logOp('version précédente', id, `« ${p.data.title || titleOf(id)} » (version du ${fmtDate(p.at)})`); }
+  if (await putEdit(doc)) { rebuildAll(); await logOp('version précédente', id, `« ${p.data.title || titleOf(id)} » (version du ${fmtDate(p.at)})`); supaSyncOne(id); }
 }
 async function opPurge(id) {
   const old = ADM.edits[id]; if (!old || old.base !== 'new' || !old.deleted) return;
   const t = titleOf(id);
-  if (await dropEdit(id)) { rebuildAll(); await logOp('suppression définitive', id, `« ${t} »`); }
+  if (await dropEdit(id)) { rebuildAll(); await logOp('suppression définitive', id, `« ${t} »`); supaSyncOne(id, true); }
 }
 
 /* ---- Formulaires ---- */
@@ -6192,6 +6303,119 @@ function aiPanel(ctx) {
   return box;
 }
 
+/* ========== Supabase : la banque d'exercices en ligne ==========
+   Projet Supabase du propriétaire. L'adresse et la clé « publishable » sont faites pour figurer dans une page :
+   la base n'autorise que la lecture des exercices publics (règles RLS), aucune écriture.
+   - Version Claude, propriétaire : envoi par SON connecteur Supabase (outil execute_sql → private.import_exercises).
+     Un clic envoie tout ; ensuite, chaque exercice enregistré, masqué, restauré ou supprimé est envoyé automatiquement.
+     Supabase garde l'historique de chaque changement (private.exercise_history).
+   - Version publique (GitHub Pages) : lecture des exercices publics ; sans réponse de Supabase, les exercices intégrés à la page. */
+const SUPA = { url:'https://dorxijjasrceadyppfkw.supabase.co', project:'dorxijjasrceadyppfkw', key:'sb_publishable_NvhDBr3prsPF28GZ3ZqFwg_NT-eQZ5e',
+  server:'Supabase', mcp:undefined, busy:false, count:null, err:'', lastSync:'', loaded:0, msg:null };
+const SUPA_AUTO = 'b2kompass.supa.auto';
+const SUPA_ERR = {
+  needs_reauth: 'La connexion Supabase a expiré : reconnectez Supabase dans claude.ai, Paramètres > Connecteurs, puis réessayez.',
+  server_not_connected: 'Le connecteur Supabase n\'est pas ajouté à votre compte : ajoutez-le dans claude.ai, Paramètres > Connecteurs.',
+  selection_required: 'Plusieurs connexions Supabase existent : choisissez-en une quand claude.ai le demande, puis réessayez.',
+  approval_required: 'Claude.ai demande votre accord pour que cette page écrive dans Supabase : autorisez-le, puis cliquez de nouveau.',
+  not_in_manifest: 'L\'accès de cette page à Supabase a été refusé. Vous pouvez le réactiver dans les réglages de la page sur claude.ai.',
+  blocked_by_policy: 'Votre organisation bloque cet outil Supabase pour cette page.',
+  not_granted: 'La connexion à Supabase n\'est pas disponible dans cette vue : ouvrez le site sur claude.ai.',
+  capability_disabled: 'La connexion à Supabase n\'est pas disponible dans cette vue : ouvrez le site sur claude.ai.',
+  server_unavailable: 'Supabase n\'a pas répondu. Une partie a peut-être été envoyée : relancez l\'envoi, rien ne sera dupliqué.',
+  upstream_error: 'Supabase n\'a pas répondu. Une partie a peut-être été envoyée : relancez l\'envoi, rien ne sera dupliqué.'
+};
+const supaErrText = e => SUPA_ERR[e && e.code] || (e && e.code === 'tool_error' ? 'Supabase a refusé l\'opération : ' + String(e.message || '').slice(0, 240) : SUPA_ERR.upstream_error);
+async function supaMcp() {
+  if (SUPA.mcp !== undefined) return SUPA.mcp;
+  try { SUPA.mcp = window.claude && typeof window.claude.use === 'function' ? (await window.claude.use('mcp')) || null : null; } catch (e) { SUPA.mcp = null; }
+  return SUPA.mcp;
+}
+/* Une requête SQL par le connecteur ; renvoie le texte du résultat (les données y sont entourées de balises « untrusted-data »). */
+async function supaRun(query) {
+  const m = await supaMcp();
+  if (!m) throw { code:'not_granted' };
+  const r = await m.callTool(SUPA.server, 'execute_sql', { project_id: SUPA.project, query });
+  const p = r && r.payload;
+  return typeof p === 'string' ? p : p && typeof p.result === 'string' ? p.result : JSON.stringify(p === undefined ? (r && r.content) || '' : p);
+}
+const supaNum = (t, k) => { const m = new RegExp('\\\\?"' + k + '\\\\?"\\s*:\\s*\\\\?"?(\\d+)').exec(String(t || '')); return m ? Number(m[1]) : null; };
+function supaImportSQL(rows) {
+  const json = JSON.stringify(rows);
+  let tag = 'b2k'; while (json.includes('$' + tag + '$')) tag += 'x';
+  return `select private.import_exercises($${tag}$${json}$${tag}$::jsonb) as n;`;
+}
+/* Paquets de 200 Ko au plus : chaque appel reste loin de la limite d'un appel au connecteur. */
+function supaChunks(rows, max = 200000) {
+  const out = []; let cur = [], size = 0;
+  for (const r of rows) { const s = JSON.stringify(r).length; if (cur.length && size + s > max) { out.push(cur); cur = []; size = 0; } cur.push(r); size += s; }
+  if (cur.length) out.push(cur);
+  return out;
+}
+async function supaCount() {
+  const t = await supaRun("select count(*) as total, count(*) filter (where visibility = 'public') as pub, count(*) filter (where origin <> 'site') as mine from public.exercises;");
+  SUPA.count = { total: supaNum(t, 'total'), pub: supaNum(t, 'pub'), mine: supaNum(t, 'mine') };
+  return SUPA.count;
+}
+async function supaSendAll(onStep) {
+  const rows = supaRows(), parts = supaChunks(rows);
+  let changed = 0;
+  for (let i = 0; i < parts.length; i++) {
+    if (onStep) onStep(i + 1, parts.length);
+    const n = supaNum(await supaRun(supaImportSQL(parts[i])), 'n');
+    if (n !== null) changed += n;
+  }
+  const c = await supaCount();
+  SUPA.lastSync = new Date().toISOString();
+  return { sent: rows.length, changed, count: c };
+}
+const supaAutoOn = () => { try { return localStorage.getItem(SUPA_AUTO) === '1'; } catch (e) { return false; } };
+const supaAutoSet = v => { try { localStorage.setItem(SUPA_AUTO, v ? '1' : '0'); } catch (e) {} };
+/* Après une modification d'exercice par le propriétaire : le même changement dans Supabase. */
+async function supaSyncOne(id, purge) {
+  if (!ADM.owner || !supaAutoOn() || !/^[A-Za-z0-9_-]{1,80}$/.test(id)) return;
+  const row = supaRows().find(r => r.id === id);
+  const q = row ? supaImportSQL([row]) : purge ? `delete from public.exercises where id = '${id}';` : `update public.exercises set visibility = 'private' where id = '${id}';`;
+  try { await supaRun(q); SUPA.err = ''; SUPA.lastSync = new Date().toISOString(); }
+  catch (e) { SUPA.err = supaErrText(e); try { await logOp('erreur Supabase', id, SUPA.err); } catch (x) {} }
+}
+
+/* ---- Version publique : les exercices publics de Supabase ---- */
+async function supaPublicLoad() {
+  if (!PUBLIC_SITE || typeof fetch !== 'function') return;
+  let rows;
+  try {
+    const r = await fetch(`${SUPA.url}/rest/v1/exercises?select=id,part,kind,content,origin&visibility=eq.public&order=id`, { headers: { apikey: SUPA.key, Accept:'application/json' }, cache:'no-store', credentials:'omit', referrerPolicy:'no-referrer' });
+    if (!r.ok) return;
+    rows = await r.json();
+  } catch (e) { return; }
+  if (!Array.isArray(rows) || !rows.length) return;
+  const ok = x => x && typeof x === 'object' && typeof x.id === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(x.id) && typeof x.part === 'string' && CPART[x.part] && CPART[x.part].kind === x.kind && x.content && typeof x.content === 'object' && !Array.isArray(x.content);
+  rows = rows.filter(ok);
+  if (!rows.length) return;
+  const by = new Map(rows.map(x => [x.id, x])), hasSite = rows.some(x => x.origin === 'site'), out = [];
+  /* exercices d'origine : la version de Supabase ; une fois les exercices d'origine envoyés, ceux qui n'y sont pas publics sont masqués */
+  for (const id of NATIVE_IDS) {
+    const n = NATIVE[id], x = by.get(id);
+    if (x) { const m = { ...n, ...x.content, id, mod:n.mod, part:n.part, kind:n.kind, cat:n.cat }; out.push(validateExercise(m, partKeyOf(n)).errors.length ? n : m); }
+    else if (!hasSite) out.push(n);
+  }
+  for (const x of rows) {
+    if (NATIVE[x.id]) continue;
+    const P = CPART[x.part];
+    const m = { ...defaultsFor(x.part), ...x.content, id:x.id, mod:P.mod, part:P.part, kind:P.kind, cat:P.mod, userMade:true };
+    if (!Number.isFinite(m.minutes) || m.minutes <= 0) m.minutes = defaultsFor(x.part).minutes;
+    if (!validateExercise(m, x.part).errors.length) out.push(m);
+  }
+  if (!out.length) return;
+  ALL.length = 0; ALL.push(...out);
+  for (const k of Object.keys(BYID)) delete BYID[k];
+  for (const e of ALL) BYID[e.id] = e;
+  SUPA.loaded = rows.length;
+  navCount();
+  if (pristine()) route();
+}
+
 /* ========== Confort de lecture : ambiance (auto, clair, sépia, nuit), taille et police des textes ========== */
 const CKEY = 'b2kompass.comfort';
 const CSIZES = [16, 17, 18, 20];
@@ -6269,6 +6493,7 @@ initComfort();
 initAI();
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready(start); else start(hot && hot.data ? hot.data : {});
+if (PUBLIC_SITE) supaPublicLoad();
 }
 
 </script>
