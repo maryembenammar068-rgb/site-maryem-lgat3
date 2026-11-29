@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Entraînement gratuit et sans traceur à l'examen telc Deutsch B2 : écrit et oral, exercices corrigés, examens blancs chronométrés, révision des erreurs.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-w1TskGiEZ6Ex9ji419Wl5YywOz/G2jMBuEDQv8VFqhU='; style-src 'sha256-jgcXeTRRUbqaVQW8zf4lrzFMN9HzaRj6u8jrfmmTDc4='; img-src 'self' data:; font-src 'none'; connect-src https://dorxijjasrceadyppfkw.supabase.co; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uiW5njjS/OCijMFU/eGdoRN3S1ZSPM5dDxgXPuUzRZQ='; style-src 'sha256-jSiRwC/A90ya/JXZxguaF6eto20axS1tOJzi7UskdyU='; img-src 'self' data:; font-src 'none'; connect-src https://dorxijjasrceadyppfkw.supabase.co; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>B2 Kompass</title>
 <style>
 /* STYLE « cartes modernes » (novembre 2026) : la mise en page change, les couleurs d'origine restent
@@ -872,6 +872,10 @@ div.adzb .zm{font-style:italic}
 .mtop .acct .i{width:18px;height:18px}
 .btn.ghost.danger{color:var(--ko);border-color:color-mix(in srgb,var(--ko) 45%,var(--line))}
 .btn.ghost.danger:hover{background:var(--ko-soft)}
+.addgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:16px 0 26px}
+.addgrid .panel h2{margin:0 0 10px;font-size:18px}
+.addgrid .row{gap:8px}
+.addgrid .btn{white-space:normal;text-align:left;height:auto;min-height:36px;line-height:1.3;padding-top:7px;padding-bottom:7px;max-width:100%}
 
 </style>
 </head>
@@ -890,6 +894,7 @@ div.adzb .zm{font-style:italic}
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
   <symbol id="i-admin" viewBox="0 0 24 24"><path d="M9 3h6v3H9zM7 4.5H5V21h14V4.5h-2M8.5 13.5l2.5 2.5 4.5-5"/></symbol>
   <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></symbol>
   <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></symbol>
 </svg>
@@ -925,6 +930,7 @@ div.adzb .zm{font-style:italic}
       <a href="#daten"><svg class="i"><use href="#i-shield"/></svg>Données et sécurité</a>
       <p class="grp" data-auth-grp hidden>Compte</p>
       <a href="#connexion" data-auth-nav hidden><svg class="i"><use href="#i-user"/></svg><span data-auth-label>Se connecter</span></a>
+      <a href="#ajouter" data-mod-nav hidden><svg class="i"><use href="#i-plus"/></svg>Ajouter un exercice</a>
       <a href="#moderation" data-mod-nav hidden><svg class="i"><use href="#i-flag"/></svg>Modération <span class="n" data-mod-badge hidden></span></a>
       <p class="grp" data-admin-nav hidden>Administration</p>
       <a href="#admin" data-admin-nav hidden><svg class="i"><use href="#i-admin"/></svg>Contrôle des exercices <span class="n abadge" data-admin-badge hidden></span></a>
@@ -3251,7 +3257,7 @@ function route() {
   const em = /^(edit|new|dup|editpart)-([\w-]{1,80})$/.exec(r);
   if (em) return viewEditRoute(em[1], em[2]);
   const v = { start: viewStart, schriftlich: viewSchriftlich, muendlich: viewMuendlich, uebungen: viewLib, modelltest: viewMock, simulation: viewSim, fehler: viewErr, daten: viewData, admin: viewAdmin,
-    ...(PUBLIC_SITE ? { connexion: viewLogin, inscription: viewSignup, oubli: viewForgot, 'nouveau-mdp': viewNewPass, compte: viewAccount, moderation: viewModeration } : {}) }[r] || viewStart;
+    ...(PUBLIC_SITE ? { connexion: viewLogin, inscription: viewSignup, oubli: viewForgot, 'nouveau-mdp': viewNewPass, compte: viewAccount, moderation: viewModeration, ajouter: viewAddExercise } : {}) }[r] || viewStart;
   v();
 }
 
@@ -5471,6 +5477,7 @@ function editorCheck(D, part) {
 /* ---- Vues ---- */
 function denied() { mount(h('section', { class:'band wrap' }, h('h1', { text:'Éditeur' }), h('div', { class:'empty', text:'L\'éditeur est réservé au propriétaire de la plateforme.' }), h('p', null, h('a', { class:'btn ghost', href:'#start', text:'Retour à l\'accueil' })))); }
 function viewEditRoute(kind, arg) {
+  if (PUBLIC_SITE) return webEditRoute(kind, arg);
   if (!ADM.ready) { mount(h('section', { class:'band wrap' }, h('h1', { text:'Éditeur' }), h('p', { class:'lead', text:'Vérification de vos autorisations…' }))); return; }
   if (!canWrite()) return denied();
   if (kind === 'editpart') return viewPartEditor(arg);
@@ -5478,9 +5485,11 @@ function viewEditRoute(kind, arg) {
   if (kind === 'dup') { const src = BYID[arg] || NATIVE[arg]; return src ? viewEditor(null, partKeyOf(src), src) : denied(); }
   return viewEditor(arg, null, null);
 }
-function viewEditor(id, newPart, copyFrom) {
+/* web : exercice du site public (administratrice), enregistré dans Supabase — voir webedit.js */
+function viewEditor(id, newPart, copyFrom, web) {
   let base, part, D;
-  if (id && NATIVE[id]) { base = 'native'; part = partKeyOf(NATIVE[id]); const ed = ADM.edits[id]; D = strip(ed && ed.data ? { ...NATIVE[id], ...ed.data } : NATIVE[id]); }
+  if (web) { base = 'new'; part = web.part; D = web.D; id = web.id; }
+  else if (id && NATIVE[id]) { base = 'native'; part = partKeyOf(NATIVE[id]); const ed = ADM.edits[id]; D = strip(ed && ed.data ? { ...NATIVE[id], ...ed.data } : NATIVE[id]); }
   else if (id && ADM.edits[id] && ADM.edits[id].base === 'new') { base = 'new'; part = ADM.edits[id].part; D = deep(ADM.edits[id].data); }
   else if (!id && newPart) { base = 'new'; part = newPart; D = copyFrom ? strip(copyFrom) : blankFor(newPart); if (copyFrom) D.title = (D.title || '') + ' (copie)'; id = 'my-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
   else { mount(h('section', { class:'band wrap' }, h('h1', { text:'Exercice introuvable' }), h('p', null, h('a', { class:'btn ghost', href:'#admin', text:'Retour à l\'espace administrateur' })))); return; }
@@ -5519,20 +5528,21 @@ function viewEditor(id, newPart, copyFrom) {
     const r = check();
     if (r.block.length) { shown = true; check(); goTo(r.block[0].k); note.textContent = ''; return; }
     save.disabled = true; note.textContent = 'Enregistrement…';
-    const res = await opSaveEdit(id, base, part, r.data);
+    const res = web ? await webSave(id, part, r.data) : await opSaveEdit(id, base, part, r.data);
     if (res.err) { note.textContent = res.err; save.disabled = false; return; }
-    location.hash = '#ex-' + id;
+    location.hash = web ? res.hash : '#ex-' + id;
   });
-  const ed = ADM.edits[id];
-  const tools = h('div', { class:'row' },
+  const ed = web ? null : ADM.edits[id];
+  const tools = web ? webTools(id, part, web) : h('div', { class:'row' },
     ed && ed.prev.length ? h('button', { class:'btn small ghost', type:'button', text:`Version précédente (${fmtDate(ed.prev[0].at)})`, onclick: async () => { await opUndo(id); viewEditor(id, null, null); } }) : null,
     base === 'native' && ed && ed.data ? h('button', { class:'btn small ghost', type:'button', text:'Rétablir l\'original', onclick: async () => { await opRevert(id); viewEditor(id, null, null); } }) : null);
   draw();
   const aiBox = aiPanel(aiCtx);
   mount(h('section', { class:'band wrap editor m-' + P.mod },
-    h('div', { class:'crumb' }, h('a', { href:'#admin', text:'Espace administrateur' }), ' › ', h('a', { href:'#p-' + part, text: P.label }), ' › Éditeur'),
-    h('h1', { text: base === 'new' && !ADM.edits[id] ? `Nouvel exercice · ${P.label}` : `Modifier · ${D.title || id}` }),
-    h('p', { class:'lead sm', text: base === 'native' ? 'Exercice d\'origine rédigé par Claude (IA). Vos modifications sont enregistrées à part : l\'original reste récupérable à tout moment.' : 'Exercice créé par vous. Les 3 versions précédentes sont gardées.' }),
+    h('div', { class:'crumb' }, web ? h('a', { href:'#ajouter', text:'Ajouter un exercice' }) : h('a', { href:'#admin', text:'Espace administrateur' }), ' › ', h('a', { href:'#p-' + part, text: P.label }), ' › Éditeur'),
+    h('h1', { text: (web ? web.isNew : base === 'new' && !ADM.edits[id]) ? `Nouvel exercice · ${P.label}` : `Modifier · ${D.title || id}` }),
+    h('p', { class:'lead sm', text: web ? (web.isNew ? 'Saisissez le texte, les questions et les bonnes réponses. À l\'enregistrement, l\'exercice est ajouté à la base du site et visible par tous les apprenants.' : 'Exercice ajouté sur le site. Chaque version enregistrée est gardée dans l\'historique de la base.')
+      : base === 'native' ? 'Exercice d\'origine rédigé par Claude (IA). Vos modifications sont enregistrées à part : l\'original reste récupérable à tout moment.' : 'Exercice créé par vous. Les 3 versions précédentes sont gardées.' }),
     tools, report, aiBox, form,
     h('div', { class:'ebar' }, save, h('a', { class:'btn ghost', href: BYID[id] ? '#ex-' + id : '#p-' + part, text:'Annuler' }), note, barMsg)));
 }
@@ -5562,6 +5572,7 @@ function viewPartEditor(key) {
 
 /* ---- Barres du propriétaire sur les pages ---- */
 function ownerBar(ex) {
+  if (PUBLIC_SITE) return webExBar(ex);
   if (!canWrite() || !ex || ex.imported || !ex.id || !(NATIVE[ex.id] || (ADM.edits[ex.id] && ADM.edits[ex.id].base === 'new'))) return null;
   const isNew = !NATIVE[ex.id];
   return h('div', { class:'ownerbar' }, h('span', { class:'small', text:'Propriétaire :' }),
@@ -5571,6 +5582,7 @@ function ownerBar(ex) {
     h('button', { class:'btn small ghost', type:'button', text: isNew ? 'Mettre à la corbeille' : 'Masquer', onclick: async () => { await opHide(ex.id, true); location.hash = '#p-' + partKeyOf(ex); } }));
 }
 function ownerPartBar(key) {
+  if (PUBLIC_SITE) return webPartBar(key);
   if (!canWrite()) return null;
   return h('div', { class:'ownerbar' }, h('span', { class:'small', text:'Propriétaire :' }),
     h('a', { class:'btn small', href:'#new-' + key, text:'+ Ajouter un exercice' }),
@@ -6224,7 +6236,7 @@ function aiPanel(ctx) {
     tagEl.textContent = ok ? 'Rédigés par Claude (IA)' : 'Repérage automatique';
     desc.textContent = ok
       ? 'Vous saisissez le texte et les bonnes réponses. Claude corrige d\'abord les fautes de frappe en allemand dans les textes et les questions ; une faute dans un choix de réponse est seulement signalée. Puis il rédige pour chaque question un indice, la phrase preuve et l\'explication, et traduit les textes, les titres et les questions en français, en anglais et en arabe. Vos bonnes réponses ne sont jamais modifiées. Une phrase preuve n\'est gardée que si elle se trouve mot pour mot dans le texte. Tout ce que Claude écrit est marqué « IA · à relire » et reste non vérifié.'
-      : (AIH.off || 'Claude n\'est pas disponible ici (version hors ligne ou ouverte hors de claude.ai).') + ' Le site peut seulement repérer la phrase du texte qui partage le plus de mots avec la bonne réponse ; les indices, les explications et les traductions restent à écrire.';
+      : (AIH.off || (PUBLIC_SITE ? 'Sur le site public, Claude ne peut pas rédiger pour vous (cela demanderait une clé secrète dans la page).' : 'Claude n\'est pas disponible ici (version hors ligne ou ouverte hors de claude.ai).')) + ' Le site peut seulement repérer la phrase du texte qui partage le plus de mots avec la bonne réponse ; les indices, les explications et les traductions restent à écrire.';
     wantRow.hidden = !ok;
     for (const k of Object.keys(wantIn)) { wantIn[k].checked = want[k]; wantIn[k].disabled = busy; }
     planBox.replaceChildren(
@@ -6445,10 +6457,12 @@ async function supaPublicLoad() {
     if (!r.ok) return;
     rows = await r.json();
   } catch (e) { return; }
-  if (!Array.isArray(rows) || !rows.length) return;
+  if (!Array.isArray(rows)) return;
+  /* liste vide : rien à changer au premier chargement ; après un chargement réussi, le dernier exercice public a été retiré */
+  if (!rows.length && !SUPA.loaded) return;
   const ok = x => x && typeof x === 'object' && typeof x.id === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(x.id) && typeof x.part === 'string' && CPART[x.part] && CPART[x.part].kind === x.kind && x.content && typeof x.content === 'object' && !Array.isArray(x.content);
   rows = rows.filter(ok);
-  if (!rows.length) return;
+  if (!rows.length && !SUPA.loaded) return;
   const by = new Map(rows.map(x => [x.id, x])), hasSite = rows.some(x => x.origin === 'site'), out = [];
   /* exercices d'origine : la version de Supabase ; une fois les exercices d'origine envoyés, ceux qui n'y sont pas publics sont masqués */
   for (const id of NATIVE_IDS) {
@@ -6470,7 +6484,8 @@ async function supaPublicLoad() {
   SUPA.loaded = rows.length;
   navCount();
   /* on ne redessine pas un formulaire de compte en cours de saisie ni la page de modération */
-  if (pristine() && !AUTH_ROUTES.includes((location.hash || '').slice(1))) route();
+  const hr = (location.hash || '').slice(1);
+  if (pristine() && !AUTH_ROUTES.includes(hr) && !/^(new|edit|dup|editpart)-/.test(hr)) route();
 }
 
 /* ========== Comptes (site public) : inscription, connexion, progression en ligne, signalements, modération ==========
@@ -6575,8 +6590,10 @@ const rpc = (fn, args) => rest('rpc/' + fn, { method:'POST', body: args || {} })
 
 async function loadProfile() {
   if (!authOn()) return null;
-  const rows = await rest(`profiles?select=id,email,display_name,role,banned&id=eq.${AUTH.s.user.id}`);
-  AUTH.prof = Array.isArray(rows) && rows[0] ? rows[0] : null;
+  try {
+    const rows = await rest(`profiles?select=id,email,display_name,role,banned&id=eq.${AUTH.s.user.id}`);
+    AUTH.prof = Array.isArray(rows) && rows[0] ? rows[0] : null;
+  } finally { AUTH.profTried = true; }
   authNav();
   if (isAdmin()) refreshOverview();
   return AUTH.prof;
@@ -6704,7 +6721,7 @@ function rerenderAfterSync(changed) {
   if (r === 'compte') return viewAccount();
   if (changed && ['start', 'schriftlich', 'muendlich', 'uebungen', 'fehler', 'modelltest'].includes(r)) route();
 }
-const AUTH_ROUTES = ['connexion', 'inscription', 'oubli', 'nouveau-mdp', 'compte', 'moderation'];
+const AUTH_ROUTES = ['connexion', 'inscription', 'oubli', 'nouveau-mdp', 'compte', 'moderation', 'ajouter'];
 
 /* ---------- Petits éléments de formulaire ---------- */
 function aField(label, input, hint) {
@@ -6921,7 +6938,7 @@ function viewModeration() {
   const tabs = [['reports', 'Signalements'], ['users', 'Membres'], ['ex', 'Exercices'], ['log', 'Journal']];
   const bar = h('div', { class:'chips modtabs' }, tabs.map(([k, l]) => h('button', { class:'chip', type:'button', 'aria-pressed': String(MOD.tab === k), text: l, onclick: () => { MOD.tab = k; bar.querySelectorAll('.chip').forEach((c, i) => c.setAttribute('aria-pressed', String(tabs[i][0] === k))); show(); } })));
   const show = () => ({ reports: modReports, users: modUsers, ex: modExercises, log: modLog })[MOD.tab](pane, () => refreshOverview().then(paint));
-  mount(h('section', { class:'band wrap' }, h('h1', { text:'Modération' }),
+  mount(h('section', { class:'band wrap' }, h('div', { class:'row sp' }, h('h1', { text:'Modération' }), h('a', { class:'btn', href:'#ajouter', text:'+ Ajouter un exercice' })),
     h('p', { class:'lead', text:'Signalements des apprenants, comptes des membres, visibilité des exercices. Chaque action est inscrite au journal.' }),
     stats, bar, pane));
   show();
@@ -6987,13 +7004,15 @@ async function modExercises(pane, done) {
       return h('li', null, h('div', { class:'row sp' },
         h('div', null,
           pub && BYID[x.id] ? h('a', { href:'#ex-' + x.id, text: x.title }) : h('b', { text: x.title }),
-          h('span', { class:'small', text:` · ${CPART[x.part] ? CPART[x.part].label : x.part} · ${x.origin === 'site' ? 'Claude (IA)' : 'ajouté par vous'}` }), ' ',
+          h('span', { class:'small', text:` · ${CPART[x.part] ? CPART[x.part].label : x.part} · ${x.origin === 'site' ? 'Claude (IA)' : x.origin === 'web' ? 'ajouté sur le site' : 'ajouté par vous (version Claude)'}` }), ' ',
           h('span', { class:'tag ' + (pub ? 'tag-ok' : 'tag-mute'), text: pub ? 'Public' : 'Masqué' }),
-          x.mod_lock ? h('span', { class:'tag tag-warn', text:'Décision de modération' }) : null),
+          x.mod_lock && x.origin !== 'web' ? h('span', { class:'tag tag-warn', text:'Décision de modération' }) : null),
         h('div', { class:'row' },
+          x.origin === 'web' ? h('a', { class:'btn small', href:'#edit-' + x.id, text:'Modifier' }) : null,
           pub ? confirmBtn('Masquer', 'Confirmer', () => act('admin_set_visibility', { p_id: x.id, p_visibility:'private' }, '✓ Exercice masqué sur le site.'), 'btn small ghost')
             : h('button', { class:'btn small', type:'button', text:'Publier', onclick: () => act('admin_set_visibility', { p_id: x.id, p_visibility:'public' }, '✓ Exercice publié.') }),
-          x.mod_lock ? h('button', { class:'btn small ghost', type:'button', text:'Annuler la décision', title:'La version Claude décidera de nouveau de la visibilité au prochain envoi', onclick: () => act('admin_unlock_exercise', { p_id: x.id }, '✓ Décision annulée : la version Claude décide de nouveau.') }) : null)), msg);
+          x.origin === 'web' ? confirmBtn('Supprimer', 'Suppression définitive', () => act('admin_delete_exercise', { p_id: x.id }, '✓ Exercice supprimé.')) : null,
+          x.mod_lock && x.origin !== 'web' ? h('button', { class:'btn small ghost', type:'button', text:'Annuler la décision', title:'La version Claude décidera de nouveau de la visibilité au prochain envoi', onclick: () => act('admin_unlock_exercise', { p_id: x.id }, '✓ Décision annulée : la version Claude décide de nouveau.') }) : null)), msg);
     }));
     if (sel.length > 300) list.append(h('li', { class:'small', text:`${sel.length - 300} autres : affinez la recherche.` }));
     if (!sel.length) list.append(h('li', { class:'small', text:'Aucun exercice.' }));
@@ -7008,6 +7027,121 @@ async function modLog(pane) {
   pane.replaceChildren(rows.length ? h('ul', { class:'modlist log' }, rows.map(l => h('li', null,
     h('span', { class:'small', text: when(l.at) + ' · ' }), h('b', { text: l.action }), ' ', h('span', { text: l.target }),
     l.detail ? h('span', { class:'small', text:' — ' + l.detail }) : null))) : h('p', { class:'small', text:'Aucune action de modération pour le moment.' }));
+}
+
+/* ========== Site public : ajout et modification d'exercices par l'administratrice ==========
+   Même éditeur que la version Claude (formulaires, contrôles, aperçu des erreurs) ; l'enregistrement passe par
+   les fonctions Supabase admin_save_exercise / admin_delete_exercise, qui vérifient le rôle à chaque appel.
+   Les exercices ajoutés ici ont l'origine « web » : la version Claude ne les écrase jamais. */
+const webCan = () => PUBLIC_SITE && isAdmin();
+const newWebId = () => 'web-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+function webPage(title, ...kids) { mount(h('section', { class:'band wrap' }, h('h1', { text: title }), ...kids)); }
+function webDenied(msg) {
+  webPage('Ajouter un exercice', h('div', { class:'empty', text: msg || 'Réservé à l\'administratrice du site.' }),
+    h('div', { class:'row' }, authOn() ? null : h('a', { class:'btn', href:'#connexion', text:'Se connecter' }), h('a', { class:'btn ghost', href:'#start', text:'Retour à l\'accueil' })));
+}
+/* Le profil peut encore être en cours de lecture juste après l'ouverture de la page */
+function webGate(then) {
+  if (!authOn()) { AUTH.next = location.hash; webDenied('Connectez-vous avec le compte administrateur pour ajouter des exercices.'); return false; }
+  if (!AUTH.prof && !AUTH.profTried) {
+    webPage('Ajouter un exercice', h('p', { class:'lead', text:'Vérification de votre compte…' }));
+    const at = location.hash;
+    loadProfile().catch(() => {}).then(() => { if (location.hash === at) then(); });
+    return false;
+  }
+  if (!isAdmin()) { webDenied(); return false; }
+  return true;
+}
+function webEditRoute(kind, arg) {
+  if (!webGate(() => webEditRoute(kind, arg))) return;
+  if (kind === 'new') return NEW_PARTS.some(p => p.k === arg) ? viewEditor(null, null, null, { isNew:true, part: arg, D: blankFor(arg), id: newWebId() }) : webDenied('Partie inconnue.');
+  if (kind === 'dup') {
+    const src = BYID[arg];
+    if (!src || /-x$/.test(partKeyOf(src))) return webDenied('Exercice introuvable.');
+    const D = strip(src); D.title = (D.title || '') + ' (copie)';
+    return viewEditor(null, null, null, { isNew:true, part: partKeyOf(src), D, id: newWebId() });
+  }
+  if (kind === 'edit') {
+    if (!/^web-[a-z0-9]{4,40}$/.test(arg)) return webNotHere(arg);
+    webPage('Modifier un exercice', h('p', { class:'lead', text:'Lecture de l\'exercice…' }));
+    rpc('admin_get_exercise', { p_id: arg }).then(x => {
+      if ((location.hash || '').slice(1) !== 'edit-' + arg) return;
+      if (!x || !x.content || !NEW_PARTS.some(p => p.k === x.part)) return webDenied('Exercice illisible.');
+      viewEditor(null, null, null, { isNew:false, part: x.part, D: deep(x.content), id: arg, visibility: x.visibility });
+    }, e => webDenied(errText(e)));
+    return;
+  }
+  return webDenied('Sur le site, vous pouvez ajouter des exercices. Les textes des parties se modifient dans la version Claude.');
+}
+function webNotHere(id) {
+  const ex = BYID[id];
+  webPage('Modifier un exercice',
+    h('p', { class:'lead', text:'Cet exercice vient de la version Claude : son contenu se modifie là-bas (avec l\'aide de Claude pour les indices et les traductions), puis il est renvoyé ici automatiquement.' }),
+    h('p', { text:'Sur le site, vous pouvez en faire une copie modifiable, ou le masquer depuis la page de l\'exercice.' }),
+    h('div', { class:'row' }, ex ? h('a', { class:'btn', href:'#dup-' + id, text:'Dupliquer pour le modifier ici' }) : null, h('a', { class:'btn ghost', href: ex ? '#ex-' + id : '#ajouter', text:'Retour' })));
+}
+async function webSave(id, part, data) {
+  if (!webCan()) return { err:'Réservé à l\'administratrice : reconnectez-vous.' };
+  if (JSON.stringify(data).length > 240000) return { err:'Exercice trop volumineux (plus de 240 Ko).' };
+  try { await rpc('admin_save_exercise', { p_id: id, p_part: part, p_title: data.title || id, p_content: data }); }
+  catch (e) { return { err: errText(e) }; }
+  await supaPublicLoad();
+  refreshOverview();
+  return { ok:true, hash: BYID[id] ? '#ex-' + id : '#p-' + part };
+}
+async function webRemove(id, part, msg) {
+  try { await rpc('admin_delete_exercise', { p_id: id }); await supaPublicLoad(); refreshOverview(); location.hash = '#p-' + part; }
+  catch (e) { msg.className = 'msg ko'; msg.textContent = errText(e); }
+}
+async function webHide(id, part, msg) {
+  try { await rpc('admin_set_visibility', { p_id: id, p_visibility:'private' }); await supaPublicLoad(); refreshOverview(); location.hash = '#p-' + part; }
+  catch (e) { msg.className = 'msg ko'; msg.textContent = errText(e); }
+}
+/* Outils en haut de l'éditeur (exercice déjà enregistré) */
+function webTools(id, part, web) {
+  if (web.isNew) return null;
+  const msg = h('p', { class:'msg' });
+  return h('div', null, h('div', { class:'row' },
+    web.visibility === 'private' ? h('span', { class:'tag tag-mute', text:'Masqué sur le site' }) : null,
+    h('a', { class:'btn small ghost', href:'#dup-' + id, text:'Dupliquer' }),
+    confirmBtn('Supprimer cet exercice', 'Cliquez encore : suppression définitive', () => webRemove(id, part, msg))), msg);
+}
+/* Barre de l'administratrice sur la page d'un exercice */
+function webExBar(ex) {
+  if (!webCan() || !ex || !ex.id) return null;
+  const mine = /^web-/.test(ex.id), part = partKeyOf(ex), msg = h('p', { class:'msg' });
+  const x = /-x$/.test(part);
+  return h('div', null, h('div', { class:'ownerbar' }, h('span', { class:'small', text:'Administratrice :' }),
+    mine ? h('a', { class:'btn small', href:'#edit-' + ex.id, text:'Modifier' }) : null,
+    x ? null : h('a', { class:'btn small ghost', href:'#dup-' + ex.id, text: mine ? 'Dupliquer' : 'Dupliquer pour modifier' }),
+    confirmBtn('Masquer', 'Confirmer : masquer', () => webHide(ex.id, part, msg), 'btn small ghost'),
+    mine ? confirmBtn('Supprimer', 'Suppression définitive', () => webRemove(ex.id, part, msg)) : h('span', { class:'small', text:'Contenu modifiable dans la version Claude.' })), msg);
+}
+/* Barre de l'administratrice en haut de chaque partie */
+function webPartBar(key) {
+  if (!webCan() || /-x$/.test(key) || !NEW_PARTS.some(p => p.k === key)) return null;
+  return h('div', { class:'ownerbar' }, h('span', { class:'small', text:'Administratrice :' }),
+    h('a', { class:'btn small', href:'#new-' + key, text:'+ Ajouter un exercice' }));
+}
+/* Page « Ajouter un exercice » : choix de la partie et liste des exercices ajoutés sur le site */
+function viewAddExercise() {
+  if (!webGate(() => viewAddExercise())) return;
+  const groups = [['Lesen', p => p.mod === 'lesen'], ['Sprachbausteine', p => p.mod === 'sprach'], ['Hören', p => p.mod === 'hoeren'], ['Schreiben', p => p.mod === 'schreiben'], ['Sprechen', p => p.mod === 'sprechen']];
+  const mine = h('div', null, h('p', { class:'small', text:'Chargement…' }));
+  rpc('admin_list_exercises').then(rows => {
+    const web = (rows || []).filter(r => r.origin === 'web');
+    mine.replaceChildren(web.length ? h('ul', { class:'modlist' }, web.map(r => h('li', null, h('div', { class:'row sp' },
+      h('div', null, r.visibility === 'public' && BYID[r.id] ? h('a', { href:'#ex-' + r.id, lang:'de', text: r.title }) : h('b', { lang:'de', text: r.title }),
+        h('span', { class:'small', text:` · ${CPART[r.part] ? CPART[r.part].label : r.part} · ${when(r.updated_at)}` }), ' ',
+        h('span', { class:'tag ' + (r.visibility === 'public' ? 'tag-ok' : 'tag-mute'), text: r.visibility === 'public' ? 'Public' : 'Masqué' })),
+      h('a', { class:'btn small', href:'#edit-' + r.id, text:'Modifier' }))))) : h('p', { class:'small', text:'Aucun exercice ajouté sur le site pour le moment.' }));
+  }, e => { mine.replaceChildren(h('p', { class:'msg ko', text: errText(e) })); });
+  webPage('Ajouter un exercice',
+    h('p', { class:'lead', text:'Choisissez la partie de l\'examen. Vous saisissez le texte, les questions et les bonnes réponses ; le site vérifie que tout est complet avant d\'enregistrer. L\'exercice est alors visible par tous les apprenants.' }),
+    h('div', { class:'addgrid' }, groups.map(([g, f]) => h('div', { class:'panel' }, h('h2', { text: g }),
+      h('div', { class:'row' }, NEW_PARTS.filter(f).map(p => h('a', { class:'btn small ghost', href:'#new-' + p.k, text: (p.mod === 'schreiben' ? p.cat : 'Teil ' + p.part + ' · ' + p.cat).replace(/(\S)–(\S)/g, '$1\u2060–\u2060$2') })))))),
+    h('h2', { text:'Exercices ajoutés sur le site' }), mine,
+    h('p', { class:'small', text:'Les indices, explications et traductions rédigés par Claude restent disponibles dans la version Claude. Ici, vous pouvez les écrire vous-même dans les champs prévus.' }));
 }
 
 /* ========== Confort de lecture : ambiance (auto, clair, sépia, nuit), taille et police des textes ========== */
