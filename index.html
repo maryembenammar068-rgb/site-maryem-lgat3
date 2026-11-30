@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Entraînement gratuit et sans traceur à l'examen telc Deutsch B2 : écrit et oral, exercices corrigés, examens blancs chronométrés, révision des erreurs.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-uiW5njjS/OCijMFU/eGdoRN3S1ZSPM5dDxgXPuUzRZQ='; style-src 'sha256-jSiRwC/A90ya/JXZxguaF6eto20axS1tOJzi7UskdyU='; img-src 'self' data:; font-src 'none'; connect-src https://dorxijjasrceadyppfkw.supabase.co; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-h90b5OTlqpeY8BVzcEQpMNCv6z9gOuIBWnTHT1gTu4A='; style-src 'sha256-q+xHLkPrwJMTzlHOuDcz4ZR3ytpAYDcl67Tr0ybQrJU='; img-src 'self' data:; font-src 'none'; connect-src https://dorxijjasrceadyppfkw.supabase.co; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>B2 Kompass</title>
 <style>
 /* STYLE « cartes modernes » (novembre 2026) : la mise en page change, les couleurs d'origine restent
@@ -876,6 +876,8 @@ div.adzb .zm{font-style:italic}
 .addgrid .panel h2{margin:0 0 10px;font-size:18px}
 .addgrid .row{gap:8px}
 .addgrid .btn{white-space:normal;text-align:left;height:auto;min-height:36px;line-height:1.3;padding-top:7px;padding-bottom:7px;max-width:100%}
+.draftnote{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:10px 0;padding:10px 12px;border:1px solid color-mix(in srgb,var(--amb,#b45309) 35%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--amb,#b45309) 7%,var(--surf));font-size:14.5px}
+.ad3 .adempty{color:var(--muted);font-style:italic;margin:6px 0 0}
 
 </style>
 </head>
@@ -3129,7 +3131,8 @@ R.ads = (ex, st, upd, ctx) => {
   };
   const ads = h('div', { class:'l3ads readable' }, ex.ads.map(([t, d], k) => h('div', { class:'adcell' },
     h('article', { class:'ad3' + (ownerOf(k) >= 0 ? ' used' : ''), 'aria-label':`Annonce ${UP[k]}` },
-      zone(k), h('div', { class:'adh' }, h('span', { class:'L', text: UP[k] }), h('h3', { lang:'de', text: t })), h('div', { lang:'de' }, paras(d, null, marks))),
+      zone(k), h('div', { class:'adh' }, h('span', { class:'L', text: UP[k] }), String(t || '').trim() ? h('h3', { lang:'de', text: t }) : null),
+      plainFmt(d || '').trim() ? h('div', { lang:'de' }, paras(d, null, marks)) : h('p', { class:'small adempty', text:'Texte de l\'annonce non saisi.' })),
     trUnder(ex, st, k, ro, mock, 'Traduction de l\'annonce'))));
   /* Les cartes des situations */
   const sits = h('div', { class:'l3sits' }, ex.situations.map((s, i) => {
@@ -3147,9 +3150,9 @@ R.ads = (ex, st, upd, ctx) => {
         soft ? h('span', { class: 'sitv ' + (soft.ok[i] ? 'ok' : 'ko'), text: soft.ok[i] ? '✓' : '✗', 'aria-label': soft.ok[i] ? 'juste' : 'faux' }) : null),
       mock ? null : qtrLine(ex, st, i),
       ro ? null : h('div', { class:'sitc' },
-        slot({ id: `${ex.id}-${i}`, badge: v => v === -1 ? 'x' : UP[v], val: st.ans[i], show: v => v === -1 ? 'keine Anzeige' : ex.ads[v][0], lang: 'de', empty: 'Choisir l\'annonce',
+        slot({ id: `${ex.id}-${i}`, badge: v => v === -1 ? 'x' : UP[v], val: st.ans[i], show: v => v === -1 ? 'keine Anzeige' : (String(ex.ads[v][0] || '').trim() || short(ex.ads[v][1] || '') || 'Annonce ' + UP[v]), lang: 'de', empty: 'Choisir l\'annonce',
           aria: `Annonce pour la situation ${ex.start + i}`, title: `Situation ${ex.start + i} : quelle annonce ?`, foot: plainFmt(s),
-          items: () => [...ex.ads.map(([t, d], k) => ({ v: k, key: LOW[k], L: UP[k], t, lang: 'de', sub: short(d), subLang: 'de',
+          items: () => [...ex.ads.map(([t, d], k) => ({ v: k, key: LOW[k], L: UP[k], t: String(t || '').trim() || short(d || '') || 'Annonce ' + UP[k], lang: 'de', sub: short(d), subLang: 'de',
             used: ownerOf(k) >= 0 && ownerOf(k) !== i ? 'Situation ' + (ex.start + ownerOf(k)) : '', cur: st.ans[i] === k })),
             { v: -1, key: 'x', L: 'x', t: 'Keine passende Anzeige', sub: 'aucune annonce ne convient', cur: st.ans[i] === -1 }],
           onpick: v => { if (v === undefined) unplace(i); else if (v === -1) { st.ans[i] = -1; change(); } else place(i, v); } }),
@@ -4052,7 +4055,9 @@ function validateExercise(ex, partKey) {
     const ns = Array.isArray(ex.situations) ? ex.situations.length : 0;
     if (ns < SIT_MIN || ns > SIT_MAX || !ex.situations.every(x => isStr(x, 10))) R.errors.push(`il faut de ${SIT_MIN} à ${SIT_MAX} situations complètes (${ns})`);
     const na = Array.isArray(ex.ads) ? ex.ads.length : 0;
-    if (na < AD_MIN || na > AD_MAX || !ex.ads.every(a => Array.isArray(a) ? a.every(x => isStr(x)) : isStr(a, 10))) R.errors.push(`il faut de ${AD_MIN} à ${AD_MAX} annonces complètes (${na})`);
+    /* une annonce peut rester sans titre ni texte (sujet incomplet) : c'est signalé, pas bloquant */
+    if (na < AD_MIN || na > AD_MAX || !ex.ads.every(a => Array.isArray(a) ? a.length === 2 && a.every(x => typeof x === 'string') : typeof a === 'string')) R.errors.push(`il faut de ${AD_MIN} à ${AD_MAX} annonces (${na})`);
+    else { const vide = ex.ads.map((a, k) => isStr(Array.isArray(a) ? a[1] : a, 10) ? '' : 'abcdefghijkl'[k]).filter(Boolean); if (vide.length) R.warn.push(`annonce(s) sans texte : ${vide.join(', ')}`); }
     ans(ex.answers, ns || 10, -1, Math.max(0, na - 1), true); expl(ex.expl, ns || 10, 'une situation');
   } else if (kind === 'gapmc') {
     const n = Array.isArray(ex.gaps) ? ex.gaps.length : 0;
@@ -4930,8 +4935,8 @@ function adminSeen() { try { const v = localStorage.getItem(SEEN_KEY) || ''; ret
 function recentEvents() {
   const ev = [];
   for (const d of Object.values(ADM.edits)) {
-    const t = d.data && d.data.title || (NATIVE[d.id] && NATIVE[d.id].title) || d.id;
-    const type = d.deleted ? (d.base === 'new' ? 'Corbeille' : 'Masqué') : d.base === 'new' ? (d.rev > 1 ? 'Ajout modifié' : 'Ajout') : d.data ? 'Modification' : 'Retour à l\'original';
+    const t = d.data && d.data.title || d.draft && d.draft.title || (NATIVE[d.id] && NATIVE[d.id].title) || d.id;
+    const type = d.deleted ? (d.base === 'new' ? 'Corbeille' : 'Masqué') : d.draft ? 'Brouillon' : d.base === 'new' ? (d.rev > 1 ? 'Ajout modifié' : 'Ajout') : d.data ? 'Modification' : 'Retour à l\'original';
     ev.push({ at: d.updatedAt || d.createdAt || '', type, title: t, part: d.part, id: d.id, open: !d.deleted && BYID[d.id] ? '#ex-' + d.id : '', edit: d.deleted ? '' : '#edit-' + d.id, tag: d.deleted ? 'tag-mute' : d.base === 'new' ? 'tag-ok' : 'tag-warn' });
   }
   for (const k of Object.keys(ADM.pages)) { const d = ADM.pages[k]; ev.push({ at: d.updatedAt || '', type:'Texte de partie', title: d.name || k, part: k, id: k, open: '#p-' + k, edit: '#editpart-' + k, tag:'tag-warn' }); }
@@ -4987,8 +4992,10 @@ function cleanEdit(d) {
   const part = base === 'native' ? partKeyOf(NATIVE[d.id]) : d.part;
   if (!CPART[part] || /-x$/.test(part)) return null;
   const data = d.data && typeof d.data === 'object' && !Array.isArray(d.data) ? d.data : null;
-  if (base === 'new' && !data) return null;
-  return { id:d.id, base, part, data, deleted: d.deleted === true, createdAt:sStr(d.createdAt, 30), updatedAt:sStr(d.updatedAt, 30),
+  /* brouillon : version incomplète gardée à part ; les apprenants voient « data » (dernière version complète) ou rien */
+  const draft = d.draft && typeof d.draft === 'object' && !Array.isArray(d.draft) ? d.draft : null;
+  if (base === 'new' && !data && !draft) return null;
+  return { id:d.id, base, part, data, draft, draftAt: draft ? sStr(d.draftAt, 30) : '', deleted: d.deleted === true, createdAt:sStr(d.createdAt, 30), updatedAt:sStr(d.updatedAt, 30),
     rev: Number.isInteger(d.rev) ? d.rev : 1, prev: Array.isArray(d.prev) ? d.prev.filter(x => x && typeof x === 'object' && x.data && typeof x.data === 'object').slice(0, 3) : [] };
 }
 function cleanPage(d) {
@@ -5066,19 +5073,29 @@ async function putPage(key, doc) {
   if (ADM.mode === 'online') { const ok = await queue(() => dbCall(() => doc ? ADM.db.collection('pages').doc(key).set(deep(doc)) : ADM.db.collection('pages').doc(key).delete())); if (ok) { if (doc) ADM.pages[key] = doc; else delete ADM.pages[key]; } return ok; }
   if (doc) ADM.pages[key] = doc; else delete ADM.pages[key]; return saveLocal();
 }
-const titleOf = id => { const ed = ADM.edits[id]; return (ed && ed.data && ed.data.title) || (NATIVE[id] && NATIVE[id].title) || id; };
+const titleOf = id => { const ed = ADM.edits[id]; return (ed && ed.data && ed.data.title) || (ed && ed.draft && ed.draft.title) || (NATIVE[id] && NATIVE[id].title) || id; };
 
 /* ---- Opérations (toutes inscrites à l'historique) ---- */
-async function opSaveEdit(id, base, part, data) {
+async function opSaveEdit(id, base, part, data, draft) {
   const old = ADM.edits[id], now = new Date().toISOString();
-  const doc = { id, base, part, data, deleted:false, createdAt: old ? old.createdAt : now, updatedAt: now, rev: old ? old.rev + 1 : 1,
-    prev: old && old.data ? [{ at: old.updatedAt, data: old.data }, ...old.prev].slice(0, 3) : (old ? old.prev : []) };
+  const doc = draft
+    ? (old ? { ...old, part, draft: data, draftAt: now, updatedAt: now } : { id, base, part, data: null, draft: data, draftAt: now, deleted:false, createdAt: now, updatedAt: now, rev: 0, prev: [] })
+    : { id, base, part, data, draft: null, draftAt: '', deleted:false, createdAt: old ? old.createdAt : now, updatedAt: now, rev: old ? old.rev + 1 : 1,
+      prev: old && old.data ? [{ at: old.updatedAt, data: old.data }, ...old.prev].slice(0, 3) : (old ? old.prev : []) };
   if (JSON.stringify(doc).length > 240000) return { err:'Exercice trop volumineux (plus de 240 Ko).' };
   if (!(await putEdit(doc))) return { err: ADM.err || 'Enregistrement impossible.' };
   rebuildAll();
-  await logOp(base === 'new' && !old ? 'création' : 'modification', id, `« ${data.title} » (version ${doc.rev})`);
-  supaSyncOne(id);
+  if (draft) await logOp('brouillon', id, `« ${data.title || id} » (incomplet, non visible par les apprenants)`);
+  else { await logOp(base === 'new' && !(old && old.data) ? 'création' : 'modification', id, `« ${data.title} » (version ${doc.rev})`); supaSyncOne(id); }
   return { ok:true };
+}
+/* Abandonner un brouillon : on garde la dernière version complète ; un exercice qui n'existait qu'en brouillon est supprimé */
+async function opDropDraft(id) {
+  const old = ADM.edits[id]; if (!old || !old.draft) return false;
+  const t = titleOf(id);
+  const ok = old.base === 'new' && !old.data ? await dropEdit(id) : await putEdit({ ...old, draft: null, draftAt: '', updatedAt: new Date().toISOString() });
+  if (ok) { rebuildAll(); await logOp('brouillon abandonné', id, `« ${t} »`); }
+  return ok;
 }
 async function opHide(id, hide) {
   const old = ADM.edits[id], now = new Date().toISOString();
@@ -5339,7 +5356,8 @@ function detailIssues(D, kind, part) {
       if (len(q.e) < 10) W(`qs.${i}.e`, `Question ${n} : explication manquante`); });
   } else if (kind === 'ads') {
     if (D.situations.length < SIT_MIN || D.situations.length > SIT_MAX) B('situations.0', `Il faut de ${SIT_MIN} à ${SIT_MAX} situations (${D.situations.length})`);
-    D.ads.forEach((a, k) => { if (empty(a[1]) || len(a[1]) < 10) B(`ads.${k}.1`, `Annonce ${LOW[k]}) : texte vide ou trop court`); });
+    /* annonces : titre facultatif ; une annonce sans texte est permise (simple remarque) */
+    D.ads.forEach((a, k) => { if (len(a[1]) < 10) W(`ads.${k}.1`, D.answers.some(x => x === k) ? `Annonce ${LOW[k]}) : sans texte, alors qu'elle est la bonne réponse d'une situation` : `Annonce ${LOW[k]}) : sans texte (affichée « texte non saisi »)`); });
     D.situations.forEach((s, i) => { if (len(s) < 10) B('situations.' + i, `Situation ${(D.start || 11) + i} vide ou trop courte`); });
     D.answers.forEach((a, i) => { if (a === null || a === undefined) B('answers.' + i, `Situation ${(D.start || 11) + i} : bonne annonce non choisie`); });
     dupCheck(D.answers, v => `L'annonce ${LOW[v]})`, i => `la situation ${(D.start || 11) + i}`);
@@ -5489,8 +5507,8 @@ function viewEditRoute(kind, arg) {
 function viewEditor(id, newPart, copyFrom, web) {
   let base, part, D;
   if (web) { base = 'new'; part = web.part; D = web.D; id = web.id; }
-  else if (id && NATIVE[id]) { base = 'native'; part = partKeyOf(NATIVE[id]); const ed = ADM.edits[id]; D = strip(ed && ed.data ? { ...NATIVE[id], ...ed.data } : NATIVE[id]); }
-  else if (id && ADM.edits[id] && ADM.edits[id].base === 'new') { base = 'new'; part = ADM.edits[id].part; D = deep(ADM.edits[id].data); }
+  else if (id && NATIVE[id]) { base = 'native'; part = partKeyOf(NATIVE[id]); const ed = ADM.edits[id]; D = strip(ed && ed.draft ? { ...NATIVE[id], ...ed.draft } : ed && ed.data ? { ...NATIVE[id], ...ed.data } : NATIVE[id]); }
+  else if (id && ADM.edits[id] && ADM.edits[id].base === 'new') { base = 'new'; part = ADM.edits[id].part; D = deep(ADM.edits[id].draft || ADM.edits[id].data); }
   else if (!id && newPart) { base = 'new'; part = newPart; D = copyFrom ? strip(copyFrom) : blankFor(newPart); if (copyFrom) D.title = (D.title || '') + ' (copie)'; id = 'my-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
   else { mount(h('section', { class:'band wrap' }, h('h1', { text:'Exercice introuvable' }), h('p', null, h('a', { class:'btn ghost', href:'#admin', text:'Retour à l\'espace administrateur' })))); return; }
   const P = CPART[part];
@@ -5507,10 +5525,12 @@ function viewEditor(id, newPart, copyFrom, web) {
     for (const x of r.issues) { const el = x.k && form.querySelector(`[data-k="${x.k}"]`); if (el && (shown || !x.block)) el.classList.add(x.block ? 'bad' : 'warnf'); }
     const item = x => h('li', null, x.k ? h('button', { type:'button', class:'linkbtn', text: x.msg, onclick: () => goTo(x.k) }) : x.msg);
     report.replaceChildren(...[
-      r.block.length ? h('div', { class:'vbox' }, h('b', { text:`À compléter avant d'enregistrer (${r.block.length})` }), h('ul', { class:'small' }, r.block.slice(0, 15).map(item))) :
+      r.block.length ? h('div', { class:'vbox' }, h('b', { text:`À compléter avant de publier (${r.block.length})` }), h('p', { class:'small', text:'Vous pouvez déjà enregistrer un brouillon : il est gardé, mais les apprenants ne le voient pas.' }), h('ul', { class:'small' }, r.block.slice(0, 15).map(item))) :
         h('div', { class:'vbox okb' }, h('b', { text:'Prêt à enregistrer.' }), r.warn.length ? null : h('span', { class:'small', text:'Structure, clé de réponse et explications complètes.' })),
       r.warn.length ? h('div', { class:'vbox' }, h('b', { text:'Remarques (enregistrement possible)' }), h('ul', { class:'small' }, r.warn.slice(0, 12).map(item))) : null].filter(Boolean));
-    barMsg.replaceChildren(...(r.block.length ? [h('span', { class:'bm-ko', text:`${r.block.length} point(s) à corriger : ` }), h('button', { type:'button', class:'linkbtn', text: r.block[0].msg, onclick: () => goTo(r.block[0].k) })] :
+    save.textContent = r.block.length ? 'Enregistrer le brouillon' : 'Enregistrer';
+    save.title = r.block.length ? 'L\'exercice est incomplet : il est gardé comme brouillon, sans être montré aux apprenants' : '';
+    barMsg.replaceChildren(...(r.block.length ? [h('span', { class:'bm-ko', text:`${r.block.length} point(s) à compléter avant de publier : ` }), h('button', { type:'button', class:'linkbtn', text: r.block[0].msg, onclick: () => goTo(r.block[0].k) })] :
       [h('span', { class:'bm-ok', text: r.warn.length ? `Prêt (${r.warn.length} remarque(s) non bloquante(s))` : 'Prêt à enregistrer' })]));
     if (aiCtx.repaint) aiCtx.repaint();
     return r;
@@ -5525,14 +5545,33 @@ function viewEditor(id, newPart, copyFrom, web) {
   function draw() { form.replaceChildren(...[FORMS[P.kind](D, draw, part)].flat(Infinity).filter(Boolean)); markAI(form, D); check(); }
   const aiCtx = { D, part, id, redraw: () => draw() };
   save.addEventListener('click', async () => {
-    const r = check();
-    if (r.block.length) { shown = true; check(); goTo(r.block[0].k); note.textContent = ''; return; }
+    const r = check(), draft = r.block.length > 0;
     save.disabled = true; note.textContent = 'Enregistrement…';
-    const res = web ? await webSave(id, part, r.data) : await opSaveEdit(id, base, part, r.data);
+    const res = web ? await webSave(id, part, r.data, draft) : await opSaveEdit(id, base, part, r.data, draft);
     if (res.err) { note.textContent = res.err; save.disabled = false; return; }
+    if (draft) {
+      const at = new Date().toISOString();
+      if (web) { web.hasDraft = true; web.draftAt = at; }
+      save.disabled = false; shown = true; check();
+      note.textContent = `✓ Brouillon enregistré (${fmtDate(at.slice(0, 16).replace('T', ' '))}). Il reste ${r.block.length} point(s) à compléter avant de publier.`;
+      draftBox.replaceChildren(...[draftLine()].filter(Boolean));
+      try { history.replaceState(null, '', '#edit-' + id); } catch (e) {}
+      return;
+    }
     location.hash = web ? res.hash : '#ex-' + id;
   });
   const ed = web ? null : ADM.edits[id];
+  /* état du brouillon, au-dessus du formulaire */
+  const draftLine = () => {
+    const e2 = web ? null : ADM.edits[id];
+    const has = web ? web.hasDraft : !!(e2 && e2.draft), at = web ? web.draftAt : e2 && e2.draftAt;
+    if (!has) return null;
+    const live = web ? !!web.published : !!BYID[id];
+    return h('div', { class:'draftnote' }, h('span', { class:'tag tag-warn', text:'Brouillon' }), ' ',
+      h('span', { text:`Enregistré le ${fmtDate(String(at || '').slice(0, 16).replace('T', ' '))}. ${live ? 'Les apprenants voient encore la dernière version complète.' : 'Les apprenants ne le voient pas tant qu\'il est incomplet.'}` }), ' ',
+      web ? webDraftBtn(id, web) : h('button', { class:'btn small ghost', type:'button', text: live || base === 'native' ? 'Abandonner le brouillon' : 'Supprimer le brouillon', onclick: async () => { if (await opDropDraft(id)) { if (ADM.edits[id] || NATIVE[id]) viewEditor(id, null, null); else location.hash = '#admin'; } } }));
+  };
+  const draftBox = h('div', null, ...[draftLine()].filter(Boolean));
   const tools = web ? webTools(id, part, web) : h('div', { class:'row' },
     ed && ed.prev.length ? h('button', { class:'btn small ghost', type:'button', text:`Version précédente (${fmtDate(ed.prev[0].at)})`, onclick: async () => { await opUndo(id); viewEditor(id, null, null); } }) : null,
     base === 'native' && ed && ed.data ? h('button', { class:'btn small ghost', type:'button', text:'Rétablir l\'original', onclick: async () => { await opRevert(id); viewEditor(id, null, null); } }) : null);
@@ -5543,7 +5582,7 @@ function viewEditor(id, newPart, copyFrom, web) {
     h('h1', { text: (web ? web.isNew : base === 'new' && !ADM.edits[id]) ? `Nouvel exercice · ${P.label}` : `Modifier · ${D.title || id}` }),
     h('p', { class:'lead sm', text: web ? (web.isNew ? 'Saisissez le texte, les questions et les bonnes réponses. À l\'enregistrement, l\'exercice est ajouté à la base du site et visible par tous les apprenants.' : 'Exercice ajouté sur le site. Chaque version enregistrée est gardée dans l\'historique de la base.')
       : base === 'native' ? 'Exercice d\'origine rédigé par Claude (IA). Vos modifications sont enregistrées à part : l\'original reste récupérable à tout moment.' : 'Exercice créé par vous. Les 3 versions précédentes sont gardées.' }),
-    tools, report, aiBox, form,
+    tools, draftBox, report, aiBox, form,
     h('div', { class:'ebar' }, save, h('a', { class:'btn ghost', href: BYID[id] ? '#ex-' + id : '#p-' + part, text:'Annuler' }), note, barMsg)));
 }
 function viewPartEditor(key) {
@@ -5594,8 +5633,8 @@ const EDF = { q:'', part:'all', newPart:'lesen-1' };
 function paneEdit() {
   const ro = !canWrite();
   const rows = [];
-  for (const id of NATIVE_IDS) { const ed = ADM.edits[id]; rows.push({ id, part: partKeyOf(NATIVE[id]), title: titleOf(id), kind:'native', hidden: !!(ed && ed.deleted), edited: !!(ed && ed.data), ed }); }
-  for (const ed of Object.values(ADM.edits)) if (ed.base === 'new') rows.push({ id: ed.id, part: ed.part, title: titleOf(ed.id), kind:'new', hidden: ed.deleted, edited: true, ed });
+  for (const id of NATIVE_IDS) { const ed = ADM.edits[id]; rows.push({ id, part: partKeyOf(NATIVE[id]), title: titleOf(id), kind:'native', hidden: !!(ed && ed.deleted), edited: !!(ed && ed.data), draft: !!(ed && ed.draft), ed }); }
+  for (const ed of Object.values(ADM.edits)) if (ed.base === 'new') rows.push({ id: ed.id, part: ed.part, title: titleOf(ed.id), kind:'new', hidden: ed.deleted, edited: true, draft: !!ed.draft, ed });
   const rank = r => r.kind === 'new' && !r.hidden ? 0 : r.edited && !r.hidden ? 1 : r.hidden ? 2 : 3;
   rows.sort((x, y) => (rank(x) - rank(y)) || ((y.ed && y.ed.updatedAt) || '').localeCompare((x.ed && x.ed.updatedAt) || ''));
   const q = EDF.q.trim().toLowerCase();
@@ -5604,25 +5643,26 @@ function paneEdit() {
   search.addEventListener('input', () => { EDF.q = search.value; const pos = search.selectionStart; viewAdmin(); const n = document.querySelector('.apane input[type=search]'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} } });
   const partSel = h('select', { 'aria-label':'Partie', onchange: e => { EDF.part = e.target.value; viewAdmin(); } }, h('option', { value:'all', text:'Toutes les parties' }), NEW_PARTS.map(p => h('option', { value:p.k, text:p.label, selected: EDF.part === p.k })));
   const newSel = h('select', { 'aria-label':'Partie du nouvel exercice', onchange: e => { EDF.newPart = e.target.value; } }, NEW_PARTS.map(p => h('option', { value:p.k, text:p.label, selected: EDF.newPart === p.k })));
-  const stats = { edited: rows.filter(r => r.kind === 'native' && r.edited && !r.hidden).length, hidden: rows.filter(r => r.kind === 'native' && r.hidden).length, mine: rows.filter(r => r.kind === 'new' && !r.hidden).length, trash: rows.filter(r => r.kind === 'new' && r.hidden).length };
+  const stats = { edited: rows.filter(r => r.kind === 'native' && r.edited && !r.hidden).length, hidden: rows.filter(r => r.kind === 'native' && r.hidden).length, mine: rows.filter(r => r.kind === 'new' && !r.hidden).length, trash: rows.filter(r => r.kind === 'new' && r.hidden).length, drafts: rows.filter(r => r.draft && !r.hidden).length };
   return h('div', null,
     h('div', { class:'panel' }, h('h2', { text:'Ajouter un exercice' }),
       h('div', { class:'row' }, h('label', { class:'fsel' }, h('span', { text:'Partie' }), newSel), h('button', { class:'btn', type:'button', disabled: ro, text:'Créer un exercice', onclick: () => { location.hash = '#new-' + EDF.newPart; } })),
-      h('p', { class:'small', text:`${stats.mine} exercice(s) créé(s) par vous · ${stats.edited} exercice(s) d'origine modifié(s) · ${stats.hidden} masqué(s) · ${stats.trash} à la corbeille.` })),
+      h('p', { class:'small', text:`${stats.mine} exercice(s) créé(s) par vous · ${stats.drafts} brouillon(s) · ${stats.edited} exercice(s) d'origine modifié(s) · ${stats.hidden} masqué(s) · ${stats.trash} à la corbeille.` })),
     h('div', { class:'panel' }, h('h2', { text:'Textes des parties (méthode et conseils)' }),
       h('div', { class:'row wrapchips' }, Object.keys(PART_ORIG).map(k => h('a', { class:'chip small' + (ADM.pages[k] ? ' modified' : ''), href:'#editpart-' + k, text: (PART_ORIG[k].name.split(' · ')[0] || k) + (ADM.pages[k] ? ' · modifié' : '') })))),
     h('div', { class:'filters lf' }, search, h('label', { class:'fsel' }, h('span', { text:'Partie' }), partSel)),
     h('div', { class:'tablewrap' }, h('table', { class:'atable' },
       h('thead', null, h('tr', null, ['Exercice', 'Partie', 'État', 'Actions'].map(t => h('th', { text:t })))),
       h('tbody', null, f.map(r => h('tr', { class: r.hidden ? 'trashed' : '' },
-        h('td', null, r.hidden ? h('span', { lang:'de', text:r.title }) : h('a', { href:'#ex-' + r.id, lang:'de', text:r.title }), h('div', { class:'small', text: r.id })),
+        h('td', null, r.hidden ? h('span', { lang:'de', text:r.title }) : h('a', { href: BYID[r.id] ? '#ex-' + r.id : '#edit-' + r.id, lang:'de', text:r.title }), h('div', { class:'small', text: r.id })),
         h('td', { class:'small', text: (CPART[r.part] || {}).label || r.part }),
         h('td', null, r.kind === 'new' ? h('span', { class:'tag tag-ok', text:'Créé par vous' }) : r.edited ? h('span', { class:'tag tag-warn', text:'Modifié' }) : h('span', { class:'tag tag-ia', text:'Original (IA)' }),
+          r.draft ? h('span', { class:'tag tag-warn', text: r.kind === 'new' && !(r.ed && r.ed.data) ? 'Brouillon (pas encore publié)' : 'Brouillon en cours' }) : null,
           r.hidden ? h('span', { class:'tag tag-mute', text: r.kind === 'new' ? 'Corbeille' : 'Masqué' }) : null,
           r.ed && r.ed.updatedAt ? h('div', { class:'small', text:'le ' + fmtDate(r.ed.updatedAt) }) : null),
         h('td', null, h('div', { class:'acts' },
           !r.hidden ? h('a', { class:'btn small', href:'#edit-' + r.id, text:'Modifier' }) : null,
-          !r.hidden ? h('a', { class:'btn small ghost', href:'#dup-' + r.id, text:'Dupliquer' }) : null,
+          !r.hidden && (BYID[r.id] || NATIVE[r.id]) ? h('a', { class:'btn small ghost', href:'#dup-' + r.id, text:'Dupliquer' }) : null,
           h('button', { class:'btn small ghost', type:'button', disabled: ro, text: r.hidden ? (r.kind === 'new' ? 'Restaurer' : 'Afficher') : (r.kind === 'new' ? 'Corbeille' : 'Masquer'), onclick: async () => { await opHide(r.id, !r.hidden); viewAdmin(); } }),
           r.ed && r.ed.prev.length && !r.hidden ? h('button', { class:'btn small ghost', type:'button', disabled: ro, text:'Version précédente', onclick: async () => { await opUndo(r.id); viewAdmin(); } }) : null,
           r.kind === 'native' && r.ed && r.ed.data && !r.hidden ? h('button', { class:'btn small ghost', type:'button', disabled: ro, text:'Rétablir l\'original', onclick: async () => { await opRevert(r.id); viewAdmin(); } }) : null,
@@ -6996,20 +7036,21 @@ async function modExercises(pane, done) {
     h('button', { class:'btn small ' + (MOD.exf === k ? '' : 'ghost'), type:'button', text: l, onclick: () => { MOD.exf = k; modExercises(pane, done); } })));
   const draw = () => {
     const s = MOD.exq.trim().toLowerCase();
-    const sel = rows.filter(x => (MOD.exf === 'all' || (MOD.exf === 'lock' ? x.mod_lock : x.visibility === MOD.exf)) && (!s || String(x.title).toLowerCase().includes(s) || x.id.toLowerCase().includes(s)));
+    const sel = rows.filter(x => (MOD.exf === 'all' || (MOD.exf === 'lock' ? x.mod_lock && x.origin !== 'web' : x.visibility === MOD.exf)) && (!s || String(x.title).toLowerCase().includes(s) || x.id.toLowerCase().includes(s)));
     list.replaceChildren(...sel.slice(0, 300).map(x => {
       const msg = h('p', { class:'msg' });
       const act = async (fn, args, ok) => { try { await rpc(fn, args); msg.className = 'msg ok'; msg.textContent = ok; done(); supaPublicLoad(); setTimeout(() => modExercises(pane, done), 500); } catch (e) { msg.className = 'msg ko'; msg.textContent = errText(e); } };
-      const pub = x.visibility === 'public';
+      const pub = x.visibility === 'public', draftOnly = x.visibility === 'brouillon';
       return h('li', null, h('div', { class:'row sp' },
         h('div', null,
           pub && BYID[x.id] ? h('a', { href:'#ex-' + x.id, text: x.title }) : h('b', { text: x.title }),
           h('span', { class:'small', text:` · ${CPART[x.part] ? CPART[x.part].label : x.part} · ${x.origin === 'site' ? 'Claude (IA)' : x.origin === 'web' ? 'ajouté sur le site' : 'ajouté par vous (version Claude)'}` }), ' ',
-          h('span', { class:'tag ' + (pub ? 'tag-ok' : 'tag-mute'), text: pub ? 'Public' : 'Masqué' }),
+          draftOnly ? h('span', { class:'tag tag-warn', text:'Brouillon (pas encore publié)' }) : h('span', { class:'tag ' + (pub ? 'tag-ok' : 'tag-mute'), text: pub ? 'Public' : 'Masqué' }),
+          x.has_draft && !draftOnly ? h('span', { class:'tag tag-warn', text:'Brouillon en cours' }) : null,
           x.mod_lock && x.origin !== 'web' ? h('span', { class:'tag tag-warn', text:'Décision de modération' }) : null),
         h('div', { class:'row' },
           x.origin === 'web' ? h('a', { class:'btn small', href:'#edit-' + x.id, text:'Modifier' }) : null,
-          pub ? confirmBtn('Masquer', 'Confirmer', () => act('admin_set_visibility', { p_id: x.id, p_visibility:'private' }, '✓ Exercice masqué sur le site.'), 'btn small ghost')
+          draftOnly ? null : pub ? confirmBtn('Masquer', 'Confirmer', () => act('admin_set_visibility', { p_id: x.id, p_visibility:'private' }, '✓ Exercice masqué sur le site.'), 'btn small ghost')
             : h('button', { class:'btn small', type:'button', text:'Publier', onclick: () => act('admin_set_visibility', { p_id: x.id, p_visibility:'public' }, '✓ Exercice publié.') }),
           x.origin === 'web' ? confirmBtn('Supprimer', 'Suppression définitive', () => act('admin_delete_exercise', { p_id: x.id }, '✓ Exercice supprimé.')) : null,
           x.mod_lock && x.origin !== 'web' ? h('button', { class:'btn small ghost', type:'button', text:'Annuler la décision', title:'La version Claude décidera de nouveau de la visibilité au prochain envoi', onclick: () => act('admin_unlock_exercise', { p_id: x.id }, '✓ Décision annulée : la version Claude décide de nouveau.') }) : null)), msg);
@@ -7066,8 +7107,10 @@ function webEditRoute(kind, arg) {
     webPage('Modifier un exercice', h('p', { class:'lead', text:'Lecture de l\'exercice…' }));
     rpc('admin_get_exercise', { p_id: arg }).then(x => {
       if ((location.hash || '').slice(1) !== 'edit-' + arg) return;
-      if (!x || !x.content || !NEW_PARTS.some(p => p.k === x.part)) return webDenied('Exercice illisible.');
-      viewEditor(null, null, null, { isNew:false, part: x.part, D: deep(x.content), id: arg, visibility: x.visibility });
+      if (!x || !(x.draft || x.content) || !NEW_PARTS.some(p => p.k === x.part)) return webDenied('Exercice illisible.');
+      /* un brouillon en cours passe avant la version publiée */
+      viewEditor(null, null, null, { isNew: !x.content, published: !!x.content, part: x.part, D: deep(x.draft || x.content), id: arg, visibility: x.visibility,
+        hasDraft: !!x.draft, draftAt: x.draft_at || '' });
     }, e => webDenied(errText(e)));
     return;
   }
@@ -7080,11 +7123,12 @@ function webNotHere(id) {
     h('p', { text:'Sur le site, vous pouvez en faire une copie modifiable, ou le masquer depuis la page de l\'exercice.' }),
     h('div', { class:'row' }, ex ? h('a', { class:'btn', href:'#dup-' + id, text:'Dupliquer pour le modifier ici' }) : null, h('a', { class:'btn ghost', href: ex ? '#ex-' + id : '#ajouter', text:'Retour' })));
 }
-async function webSave(id, part, data) {
+async function webSave(id, part, data, draft) {
   if (!webCan()) return { err:'Réservé à l\'administratrice : reconnectez-vous.' };
   if (JSON.stringify(data).length > 240000) return { err:'Exercice trop volumineux (plus de 240 Ko).' };
-  try { await rpc('admin_save_exercise', { p_id: id, p_part: part, p_title: data.title || id, p_content: data }); }
+  try { await rpc('admin_save_exercise', { p_id: id, p_part: part, p_title: data.title || id, p_content: data, p_draft: !!draft }); }
   catch (e) { return { err: errText(e) }; }
+  if (draft) { refreshOverview(); return { ok:true, draft:true }; }
   await supaPublicLoad();
   refreshOverview();
   return { ok:true, hash: BYID[id] ? '#ex-' + id : '#p-' + part };
@@ -7097,7 +7141,15 @@ async function webHide(id, part, msg) {
   try { await rpc('admin_set_visibility', { p_id: id, p_visibility:'private' }); await supaPublicLoad(); refreshOverview(); location.hash = '#p-' + part; }
   catch (e) { msg.className = 'msg ko'; msg.textContent = errText(e); }
 }
-/* Outils en haut de l'éditeur (exercice déjà enregistré) */
+/* Brouillon d'un exercice du site : l'abandonner (la version publiée reste) ou le supprimer (jamais publié) */
+function webDraftBtn(id, web) {
+  const msg = h('span', { class:'small' });
+  const b = web.published
+    ? h('button', { class:'btn small ghost', type:'button', text:'Abandonner le brouillon', onclick: async () => { try { await rpc('admin_discard_draft', { p_id: id }); refreshOverview(); webEditRoute('edit', id); } catch (e) { msg.textContent = errText(e); } } })
+    : confirmBtn('Supprimer le brouillon', 'Cliquez encore : suppression', async () => { try { await rpc('admin_delete_exercise', { p_id: id }); refreshOverview(); location.hash = '#ajouter'; } catch (e) { msg.textContent = errText(e); } });
+  return h('span', null, b, ' ', msg);
+}
+/* Outils en haut de l'éditeur (exercice déjà publié) */
 function webTools(id, part, web) {
   if (web.isNew) return null;
   const msg = h('p', { class:'msg' });
@@ -7133,7 +7185,9 @@ function viewAddExercise() {
     mine.replaceChildren(web.length ? h('ul', { class:'modlist' }, web.map(r => h('li', null, h('div', { class:'row sp' },
       h('div', null, r.visibility === 'public' && BYID[r.id] ? h('a', { href:'#ex-' + r.id, lang:'de', text: r.title }) : h('b', { lang:'de', text: r.title }),
         h('span', { class:'small', text:` · ${CPART[r.part] ? CPART[r.part].label : r.part} · ${when(r.updated_at)}` }), ' ',
-        h('span', { class:'tag ' + (r.visibility === 'public' ? 'tag-ok' : 'tag-mute'), text: r.visibility === 'public' ? 'Public' : 'Masqué' })),
+        r.visibility === 'brouillon' ? h('span', { class:'tag tag-warn', text:'Brouillon (pas encore publié)' })
+          : h('span', { class:'tag ' + (r.visibility === 'public' ? 'tag-ok' : 'tag-mute'), text: r.visibility === 'public' ? 'Public' : 'Masqué' }),
+        r.has_draft && r.visibility !== 'brouillon' ? h('span', { class:'tag tag-warn', text:'Brouillon en cours' }) : null),
       h('a', { class:'btn small', href:'#edit-' + r.id, text:'Modifier' }))))) : h('p', { class:'small', text:'Aucun exercice ajouté sur le site pour le moment.' }));
   }, e => { mine.replaceChildren(h('p', { class:'msg ko', text: errText(e) })); });
   webPage('Ajouter un exercice',
