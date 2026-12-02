@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Entraînement gratuit et sans traceur à l'examen telc Deutsch B2 : écrit et oral, exercices corrigés, examens blancs chronométrés, révision des erreurs.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-h90b5OTlqpeY8BVzcEQpMNCv6z9gOuIBWnTHT1gTu4A='; style-src 'sha256-q+xHLkPrwJMTzlHOuDcz4ZR3ytpAYDcl67Tr0ybQrJU='; img-src 'self' data:; font-src 'none'; connect-src https://dorxijjasrceadyppfkw.supabase.co; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9GfQTh2husfPQuz66joWQhrff87uIWJ68ZqFppdRK1U='; style-src 'sha256-kv2T46aVc/3vwg8L2exPSbr/TSFUgmrWSU4PS8sAjBQ='; img-src 'self' data:; font-src 'none'; connect-src https://dorxijjasrceadyppfkw.supabase.co; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>B2 Kompass</title>
 <style>
 /* STYLE « cartes modernes » (novembre 2026) : la mise en page change, les couleurs d'origine restent
@@ -878,6 +878,9 @@ div.adzb .zm{font-style:italic}
 .addgrid .btn{white-space:normal;text-align:left;height:auto;min-height:36px;line-height:1.3;padding-top:7px;padding-bottom:7px;max-width:100%}
 .draftnote{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:10px 0;padding:10px 12px;border:1px solid color-mix(in srgb,var(--amb,#b45309) 35%,var(--line));border-radius:14px;background:color-mix(in srgb,var(--amb,#b45309) 7%,var(--surf));font-size:14.5px}
 .ad3 .adempty{color:var(--muted);font-style:italic;margin:6px 0 0}
+.gaprow{margin:-4px 0 12px;align-items:flex-start}
+.gapnote{margin:4px 0 0;flex:1;min-width:220px}
+.gapnote:empty{display:none}
 
 </style>
 </head>
@@ -5223,6 +5226,101 @@ const fixLen = (a, n, fill) => { a = Array.isArray(a) ? a.slice(0, n) : []; whil
 const ABC = [[0, 'a'], [1, 'b'], [2, 'c']];
 const head = (D, extra) => [field('Titre', inp(D.title, v => { D.title = v; }, 'Titre de l\'exercice', null, 'title')), field('Consigne (en allemand)', area(D.instr, v => { D.instr = v; }, 'Consigne affichée en haut de l\'exercice', 2, 'instr')), extra || null];
 const startF = D => field('Numéro du premier item', inp(D.start, v => { D.start = v; }, '', 'number', 'start'), null, 'narrow');
+/* ---- Sprachbausteine : repérer les trous écrits comme dans le sujet ----
+   (21), [21], 21 ____, ____ 21, …21…, __21__, /21/ ou un simple 21 : remplacés par les marques [1] à [10].
+   Numérotation du sujet (21–30, 31–40) ou 1–10. Un nombre sans décor (date, âge…) n'est retenu que s'il
+   tombe exactement dans la suite des 10 trous ; les trous décorés passent toujours avant. */
+function findGaps(text, start) {
+  const s = String(text || '');
+  const canon = (s.match(/\[(\d+)\]/g) || []).map(x => Number(x.slice(1, -1)));
+  if (canon.length === 10 && [...Array(10).keys()].every(i => canon.includes(i + 1))) return null;
+  /* le numéro du premier trou réglé dans l'éditeur, sinon ceux du sujet (21, 31) ou celui que le texte montre */
+  const deco = [...s.matchAll(/(?:\(|\[|_{2,}|\.{3,}|…)[ \t]*(\d{2})[ \t]*(?:\)|\]|_{2,}|\.{3,}|…)/g)].map(x => Number(x[1]));
+  const inferred = deco.find(n => [...Array(10).keys()].every(k => deco.includes(n + k)));
+  const tries = [...new Set([Number(start) || 0, 21, 31, inferred || 0].filter(n => n > 10))];
+  const res = tries.map(st => ({ st, r: findGapsAt(s, st) }));
+  const full = res.filter(x => x.r.complete).sort((x, y) => (y.r.decoN - x.r.decoN) || (x.r.amb.length - y.r.amb.length))[0];
+  const best = full || res.sort((x, y) => y.r.count - x.r.count)[0] || { st: Number(start) || 21, r: findGapsAt(s, 0) };
+  return { ...best.r, start: best.st };
+}
+function findGapsAt(s, st) {
+  const cands = [], re = /\d{1,2}/g; let m;
+  while ((m = re.exec(s))) {
+    const i = m.index, j = i + m[0].length, n = Number(m[0]);
+    if (/\d/.test(s[i - 1] || '') || /\d/.test(s[j] || '') || (/[.,]/.test(s[i - 1] || '') && /\d/.test(s[i - 2] || '')) || (/[.,]/.test(s[j] || '') && /\d/.test(s[j + 1] || ''))) continue;
+    const L = s.slice(Math.max(0, i - 40), i).match(/(?:(?:[\[(\/]|_{2,}|\.{3,}|…+)[ \t]*)+$/), R = s.slice(j, j + 40).match(/^(?:[ \t]*(?:[\])\/]|_{2,}|\.{3,}|…+))+/);
+    const lt = L ? L[0] : '', rt = R ? R[0] : '';
+    const deco = /_{2,}|\.{3,}|…/.test(lt + rt) || (/[\[(]/.test(lt) && /[\])]/.test(rt)) || (/\//.test(lt) && /\//.test(rt));
+    const isCanon = lt.trim() === '[' && rt.trim() === ']' && n >= 1 && n <= 10;
+    cands.push({ a: deco ? i - lt.length : i, b: deco ? j + rt.length : j, n, deco,
+      relR: n >= 1 && n <= 10 ? n : 0,
+      relA: st > 10 && n >= st && n <= st + 9 ? n - st + 1 : isCanon ? n : 0 });
+  }
+  /* suite complète 1…10 dans l'ordre : bornes au plus tard (de la fin), puis choix au plus tôt, les trous décorés d'abord */
+  const pick = key => {
+    const list = cands.filter(c => c[key]).map(c => ({ ...c, rel: c[key] }));
+    const late = []; let lim = Infinity;
+    for (let k = 10; k >= 1; k--) { let q = list.length - 1; while (q >= 0 && !(list[q].rel === k && list[q].a < lim)) q--; if (q < 0) return null; late[k] = q; lim = list[q].a; }
+    const out = [], amb = []; let prev = -1;
+    for (let k = 1; k <= 10; k++) {
+      const opts = []; for (let q = prev + 1; q <= late[k]; q++) if (list[q].rel === k && (prev < 0 || list[q].a >= list[prev].b)) opts.push(q);
+      const d = opts.find(q => list[q].deco), q = d !== undefined ? d : opts[0];
+      if (q === undefined) return null;
+      if (d === undefined && opts.length > 1) amb.push(k);
+      out.push(list[q]); prev = q;
+    }
+    return { out, amb, deco: out.filter(c => c.deco).length };
+  };
+  const full = [pick('relA'), pick('relR')].filter(Boolean).sort((x, y) => y.deco - x.deco || x.amb.length - y.amb.length)[0];
+  let chosen, amb = [], blanks = false;
+  if (full) { chosen = full.out; amb = full.amb; }
+  else {
+    /* suite incomplète : on ne garde que les trous décorés (sans doublon) */
+    const best = ['relA', 'relR'].map(key => { const seen = new Set(), o = []; for (const c of cands) if (c.deco && c[key] && !seen.has(c[key]) && (!o.length || c.a >= o[o.length - 1].b)) { seen.add(c[key]); o.push({ ...c, rel: c[key] }); } return o; }).sort((x, y) => y.length - x.length)[0];
+    chosen = best;
+    /* aucun numéro : 10 blancs (____, ……) dans l'ordre */
+    if (!chosen.length) {
+      const runs = [...s.matchAll(/_{3,}|\.{4,}|…(?:[ \t]*…)+|…{2,}/g)].filter(r => !/\d/.test(s[r.index - 1] || '') && !/\d/.test(s[r.index + r[0].length] || ''));
+      if (runs.length === 10) { chosen = runs.map((r, k) => ({ a: r.index, b: r.index + r[0].length, rel: k + 1, n: 0, deco: true })); blanks = true; }
+    }
+  }
+  let t = s;
+  for (const c of [...chosen].sort((x, y) => y.a - x.a)) t = t.slice(0, c.a) + (/[\wÀ-ÿ]/.test(t[c.a - 1] || '') ? ' ' : '') + `[${c.rel}]` + (/[\wÀ-ÿ]/.test(t[c.b] || '') ? ' ' : '') + t.slice(c.b);
+  const got = chosen.map(c => c.rel);
+  return { text: t, count: chosen.length, complete: chosen.length === 10, missing: [...Array(10).keys()].map(i => i + 1).filter(k => !got.includes(k)), amb, blanks,
+    decoN: chosen.filter(c => c.deco).length };
+}
+/* Champ « Texte à trous » : repérage au collage, en quittant le champ, ou avec le bouton */
+function gapField(D, defStart) {
+  const st0 = () => Number(D.start) || defStart;
+  const rich = richArea(D.text, v => { D.text = v; }, `Collez le texte du sujet : les trous numérotés ${defStart}, (${defStart}), ${defStart} ____… sont repérés tout seuls`, 14, 'text');
+  const ta = rich.querySelector('textarea');
+  const note = h('p', { class:'small gapnote', role:'status' });
+  const absN = k => st0() + k - 1;
+  const run = manual => {
+    const r = findGaps(ta.value, st0());
+    if (!r) { if (manual) note.textContent = '✓ Les 10 trous sont déjà marqués [1] à [10].'; return; }
+    if (!r.count) { if (manual) note.textContent = `Aucun trou repéré. Écrivez le numéro du trou à sa place, par exemple (${st0()}) ou ${st0()} ____, puis cliquez encore sur « Repérer les trous ».`; return; }
+    const before = ta.value;
+    if (r.text !== before) { ta.value = r.text; ta.dispatchEvent(new Event('input', { bubbles:true })); }
+    else if (!manual) return;
+    /* le texte suit une autre numérotation (31–40 au lieu de 21–30…) : on règle « Numéro du premier item » */
+    if (r.complete && !r.blanks && r.start && r.start !== st0() && !r.amb.length) {
+      const si = (ta.closest('.eform') || document).querySelector('[data-k="start"]');
+      D.start = r.start; if (si) { si.value = String(r.start); si.dispatchEvent(new Event('input', { bubbles:true })); }
+    }
+    const msg = r.complete
+      ? (r.blanks ? '✓ 10 trous sans numéro repérés et marqués [1] à [10], dans l\'ordre.' : `✓ 10 trous repérés (n° ${absN(1)} à ${absN(10)}) et marqués [1] à [10].`) + (r.amb.length ? ` Vérifiez ${r.amb.length > 1 ? 'les trous' : 'le trou'} ${r.amb.map(absN).join(', ')} : le même nombre apparaît plusieurs fois dans le texte.` : '')
+      : `${r.count} trou(s) repéré(s) sur 10. Il manque ${r.missing.map(absN).join(', ')} : écrivez leur numéro à la place du trou, par exemple (${absN(r.missing[0])}).`;
+    note.replaceChildren(h('span', { text: msg }), ...(r.text !== before ? [' ', h('button', { type:'button', class:'linkbtn', text:'Annuler', onclick: () => { ta.value = before; ta.dispatchEvent(new Event('input', { bubbles:true })); note.textContent = 'Texte d\'origine rétabli.'; } })] : []));
+  };
+  ta.addEventListener('paste', () => setTimeout(() => run(false), 0));
+  ta.addEventListener('change', () => run(false));
+  return h('div', null,
+    field('Texte à trous', rich, `Écrivez les trous comme dans le sujet : ${defStart}, (${defStart}), ${defStart} ____, …${defStart}… ; ils sont marqués [1] à [10] quand vous collez le texte ou quittez le champ.`),
+    h('div', { class:'row gaprow' }, h('button', { type:'button', class:'btn small ghost', text:'Repérer les trous', onclick: () => run(true) }), note));
+}
+
 const FORMS = {
   headings(D) {
     D.headings = fixLen(D.headings, 10, ''); D.texts = fixLen(D.texts, 5, ''); D.answers = fixLen(D.answers, 5, null); D.expl = fixLen(D.expl, 5, '');
@@ -5278,9 +5376,9 @@ const FORMS = {
   gapmc(D) {
     D.gaps = fixLen(D.gaps, 10, () => ({ o:['', '', ''], a:null, e:'' })).map(g => ({ o: fixLen(g.o, 3, ''), a: g.a ?? null, e: g.e || '' }));
     ensureHelpFor(D, 'gapmc');
-    return [...head(D, startF(D)), field('Texte à trous', richArea(D.text, v => { D.text = v; }, 'Écrivez [1], [2] … [10] à la place de chaque trou', 14, 'text'), 'Marquez les trous avec [1] à [10] dans l\'ordre.'),
+    return [...head(D, startF(D)), gapField(D, 21),
       trTrio(D, 't', 0, 'Traduction du texte (les trous restent des trous)', 6),
-      D.gaps.map((g, i) => fs(`Trou ${(D.start || 21) + i} (marque [${i + 1}])`,
+      D.gaps.map((g, i) => fs(`Trou ${(D.start || 21) + i}`,
         h('div', { class:'grid3' }, ...[0, 1, 2].map(k => field(`${'abc'[k]})`, inp(g.o[k], v => { g.o[k] = v; }, '', null, `gaps.${i}.o.${k}`)))),
         h('div', { class:'grid2' }, field('Bonne réponse', pickSel(ABC, g.a, v => { g.a = v; }, 'Bonne réponse', `gaps.${i}.a`)), field('Explication (règle de grammaire)', area(g.e, v => { g.e = v; }, '', 2, `gaps.${i}.e`))),
         hintF(D, i, 'Piste grammaticale (mot déclencheur, cas…), sans donner la solution')))];
@@ -5288,7 +5386,7 @@ const FORMS = {
   bank(D) {
     D.bank = fixLen(D.bank, 15, ''); D.answers = fixLen(D.answers, 10, null); D.expl = fixLen(D.expl, 10, '');
     ensureHelpFor(D, 'bank');
-    return [...head(D, startF(D)), field('Texte à trous', richArea(D.text, v => { D.text = v; }, 'Écrivez [1], [2] … [10] à la place de chaque trou', 14, 'text'), 'Marquez les trous avec [1] à [10] dans l\'ordre.'),
+    return [...head(D, startF(D)), gapField(D, 31),
       trTrio(D, 't', 0, 'Traduction du texte (les trous restent des trous)', 6),
       fs('Banque de mots a–o', h('div', { class:'grid5' }, D.bank.map((w, k) => field(`${LOW[k]})`, inp(w, v => { D.bank[k] = v; }, '', null, 'bank.' + k))))),
       fs('Réponses', D.answers.map((a, i) => h('div', { class:'eitem' }, h('div', { class:'grid2' }, field(`Trou ${(D.start || 31) + i} : bon mot`, pickSel(D.bank.map((w, k) => [k, `${LOW[k]}) ${w || '…'}`]), a, v => { D.answers[i] = v; }, 'Bon mot', 'answers.' + i)), field('Explication', area(D.expl[i], v => { D.expl[i] = v; }, '', 2, 'expl.' + i))),
@@ -5365,7 +5463,10 @@ function detailIssues(D, kind, part) {
   } else if (kind === 'gapmc' || kind === 'bank') {
     const m = (String(D.text || '').match(/\[(\d+)\]/g) || []).map(x => Number(x.slice(1, -1)));
     const miss = [...Array(10).keys()].map(i => i + 1).filter(n => !m.includes(n)), extra = m.filter(n => n < 1 || n > 10);
-    if (miss.length || extra.length || m.length !== 10) B('text', `Le texte doit contenir une seule fois chaque marque [1] à [10]${miss.length ? ' (manque : ' + miss.map(n => '[' + n + ']').join(' ') + ')' : ''}${m.length > 10 ? ' (marques en trop)' : ''}`);
+    const s0 = D.start || (kind === 'gapmc' ? 21 : 31);
+    if (miss.length || extra.length || m.length !== 10) B('text', miss.length === 10 && !m.length
+      ? `Trous du texte non repérés : écrivez leur numéro (${s0} à ${s0 + 9}) à leur place, puis cliquez sur « Repérer les trous »`
+      : `Trous du texte${miss.length ? ' : il manque ' + miss.map(n => s0 + n - 1).join(', ') : ''}${m.length > 10 ? ' (un trou est marqué deux fois)' : ''} ; écrivez leur numéro à leur place puis « Repérer les trous »`);
     if (kind === 'gapmc') D.gaps.forEach((g, i) => { const n = (D.start || 21) + i;
       g.o.forEach((o, k) => { if (empty(o)) B(`gaps.${i}.o.${k}`, `Trou ${n} : choix ${'abc'[k]}) vide`); });
       if (g.a === null || g.a === undefined) B(`gaps.${i}.a`, `Trou ${n} : bonne réponse non choisie`);
